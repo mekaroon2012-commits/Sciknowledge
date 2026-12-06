@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="th" data-t="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SciKnowledge – เรียนวิทยาศาสตร์สำหรับนักเรียนมัธยม</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== 1) Design tokens: สีทั้งหมดอยู่ที่นี่ ใช้สีน้ำเงินเฉพาะจุดเน้น ===== */
+:root{--bg:#fff;--tx:#171717;--mut:#666;--ac:#0070f3;--bd:#eaeaea;--sf:#fafafa;--ok:#0a7f3f;--no:#d32f2f}
+[data-t=dark]{--bg:#000;--tx:#ededed;--mut:#a1a1a1;--ac:#3291ff;--bd:#2e2e2e;--sf:#0a0a0a;--ok:#3fcf8e;--no:#ff6166}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth}
+body{font-family:"IBM Plex Sans Thai","Noto Sans Thai",Tahoma,sans-serif;background:var(--bg);color:var(--tx);line-height:1.8;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+.wrap{max-width:1080px;margin:auto;padding:0 20px}
+h1,h2,h3{line-height:1.3;letter-spacing:-.02em}
+h2{font-size:1.35rem;font-weight:600;margin:56px 0 16px}
+h3{font-size:1.05rem;font-weight:600}
+.mut{color:var(--mut)}
+/* ===== 2) Navbar ===== */
+header{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--bd)}
+.bar{max-width:1080px;margin:auto;padding:0 20px;height:56px;display:flex;align-items:center;gap:6px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:700;text-decoration:none;margin-right:auto;letter-spacing:-.02em}
+nav ul{display:flex;list-style:none;padding:0;gap:2px}
+nav a{display:block;padding:6px 10px;border-radius:6px;color:var(--mut);text-decoration:none;font-size:.92rem;font-weight:500;transition:color .15s,background .15s}
+nav a:hover{color:var(--tx);background:var(--sf)}
+nav a.active{color:var(--tx);box-shadow:inset 0 -2px 0 var(--ac);border-radius:0}
+.ib{width:36px;height:36px;display:grid;place-items:center;background:none;border:1px solid transparent;border-radius:6px;color:var(--tx);cursor:pointer;transition:background .15s,border-color .15s}
+.ib:hover{background:var(--sf);border-color:var(--bd)}
+.ib:active{transform:scale(.94)}
+#menuBtn{display:none}
+@media(max-width:900px){#menuBtn{display:grid}nav{display:none;position:absolute;left:0;right:0;top:56px;background:var(--bg);border-bottom:1px solid var(--bd);padding:8px 20px 14px}nav.open{display:block}nav ul{flex-direction:column}nav a.active{box-shadow:none;color:var(--ac)}}
+/* ค้นหา */
+#sp{position:fixed;top:56px;left:0;right:0;z-index:19;background:var(--bg);border-bottom:1px solid var(--bd)}
+#sp[hidden]{display:none}
+.sw{max-width:640px;margin:auto;padding:14px 20px 18px}
+#si{width:100%;height:42px;border:1px solid var(--bd);border-radius:6px;padding:0 12px;font:inherit;background:var(--bg);color:var(--tx)}
+#si:focus{border-color:var(--ac);outline:none}
+#sr a{display:flex;justify-content:space-between;gap:12px;padding:10px 4px;border-bottom:1px solid var(--bd);text-decoration:none}
+#sr a:hover{background:var(--sf)}
+#sr .none{padding:12px 4px;color:var(--mut)}
+/* ===== 3) ปุ่มและส่วนประกอบ ===== */
+.btn{display:inline-flex;align-items:center;height:40px;padding:0 16px;margin:4px 8px 4px 0;border-radius:6px;border:1px solid var(--tx);background:var(--tx);color:var(--bg);font:500 .95rem "IBM Plex Sans Thai",sans-serif;cursor:pointer;text-decoration:none;transition:opacity .15s,transform .1s,border-color .15s}
+.btn:hover{opacity:.85}
+.btn:active{transform:scale(.98)}
+.btn.ghost{background:var(--bg);color:var(--tx);border-color:var(--bd)}
+.btn.ghost:hover{border-color:var(--tx);opacity:1}
+.tag{font-size:.78rem;border:1px solid var(--bd);border-radius:20px;padding:1px 10px;color:var(--mut);white-space:nowrap}
+.tag.on{color:var(--ac);border-color:var(--ac)}
+.prog{height:4px;background:var(--bd);border-radius:4px;overflow:hidden;margin-top:10px}
+.prog i{display:block;height:100%;background:var(--ac);transition:width .5s ease}
+.ic{width:28px;height:28px;color:var(--tx)}
+/* hero */
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:40px;align-items:center;padding:64px 0 48px}
+.hero h1{font-size:clamp(2rem,5vw,3.25rem);font-weight:700;letter-spacing:-.035em}
+.hero p{color:var(--mut);margin:16px 0 24px;max-width:480px}
+.hg{width:100%;height:auto;color:var(--tx)}
+@media(max-width:800px){.hero{grid-template-columns:1fr;padding:40px 0 32px}}
+/* ตารางเส้นบาง: ใช้ gap 1px + พื้นหลังสีเส้น แทนการ์ดลอย */
+.stats,.sg,.two{display:grid;gap:1px;background:var(--bd);border:1px solid var(--bd);border-radius:8px;overflow:hidden}
+.stats{grid-template-columns:repeat(4,1fr)}
+.stats>div,.sg>*,.two>div{background:var(--bg);padding:20px;min-width:0}
+.stats b{display:block;font-size:1.8rem;font-weight:700;letter-spacing:-.03em}
+.stats a{text-decoration:none}
+.sg{grid-template-columns:repeat(4,1fr)}
+a.sc{text-decoration:none;transition:background .15s}
+a.sc:hover{background:var(--sf)}
+.two{grid-template-columns:1fr 1fr}
+@media(max-width:800px){.stats,.sg{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}}
+@media(max-width:420px){.sg{grid-template-columns:1fr}}
+.row{display:grid;grid-template-columns:90px 1fr 120px;gap:12px;align-items:center;padding:8px 0}
+.row span,.row b{min-width:0;overflow-wrap:anywhere;font-size:.9rem}
+@media(max-width:520px){.row{grid-template-columns:70px 1fr 90px}}
+ul.plain{list-style:none;padding:0}
+ul.plain li{padding:8px 0;border-top:1px solid var(--bd)}
+/* หน้าวิชา */
+.sh{display:flex;gap:16px;align-items:flex-start;padding:48px 0 24px}
+.sh .ic{width:44px;height:44px}
+.sh h1{font-size:clamp(1.8rem,4vw,2.5rem);font-weight:700;letter-spacing:-.03em}
+.key{margin:8px 0 8px;border:1px solid var(--bd);border-radius:8px;padding:16px 20px;background:var(--sf)}
+.key code{display:block;font-family:Consolas,"IBM Plex Mono",monospace;font-size:1.25rem;overflow-wrap:anywhere}
+.key small{color:var(--ac);font-weight:500}
+.rows a{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 8px;border-top:1px solid var(--bd);text-decoration:none;transition:background .15s}
+.rows a:last-child{border-bottom:1px solid var(--bd)}
+.rows a:hover{background:var(--sf)}
+/* หน้าบทเรียน + สารบัญ */
+.ls{display:grid;grid-template-columns:200px 1fr;gap:48px;padding-top:36px}
+.toc{position:sticky;top:80px;align-self:start;font-size:.9rem}
+.toc b{display:block;margin-bottom:8px}
+.toc button{display:block;width:100%;text-align:left;background:none;border:0;border-left:2px solid var(--bd);padding:5px 12px;color:var(--mut);font:inherit;cursor:pointer;transition:color .15s,border-color .15s}
+.toc button:hover{color:var(--tx);border-color:var(--ac)}
+.ls main,.ls .body{min-width:0}
+.body h1{font-size:clamp(1.7rem,4vw,2.3rem);font-weight:700;letter-spacing:-.03em;margin:8px 0 4px}
+.body section{scroll-margin-top:76px;padding:22px 0;border-top:1px solid var(--bd)}
+.body section h2{font-size:1.1rem;margin:0 0 8px}
+.fm{display:block;font-family:Consolas,"IBM Plex Mono",monospace;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:12px 16px;overflow-wrap:anywhere}
+@media(max-width:800px){.ls{grid-template-columns:1fr;gap:16px}.toc{position:static}.toc button{display:inline-block;width:auto;border:1px solid var(--bd);border-radius:20px;margin:0 6px 6px 0;padding:3px 12px}}
+/* แบบทดสอบ */
+.q{border:1px solid var(--bd);border-radius:8px;padding:18px;margin:16px 0}
+.q label{display:flex;gap:10px;padding:10px 12px;margin:8px 0;border:1px solid var(--bd);border-radius:6px;cursor:pointer;transition:border-color .15s,background .15s}
+.q label:hover{border-color:var(--tx)}
+.q input{accent-color:var(--ac);margin-top:6px}
+.q .ok{border-color:var(--ok);background:var(--sf)}
+.q .no{border-color:var(--no);background:var(--sf)}
+.an{border:1px solid var(--bd);border-left:3px solid var(--no);border-radius:6px;padding:14px 18px;margin-top:14px;background:var(--sf)}
+.an li{margin:8px 0 8px 18px}
+.res{border:1px solid var(--bd);border-radius:8px;padding:20px;margin:16px 0}
+.res b.n{font-size:2rem;letter-spacing:-.03em}
+select{background:var(--bg);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:8px 10px;font:inherit;margin:4px 12px 4px 6px}
+.orb,.orb2{transform-origin:210px 160px;animation:o 16s linear infinite}.orb2{animation-duration:10s;animation-direction:reverse}@keyframes o{to{transform:rotate(360deg)}}
+.wv{stroke-dasharray:1;stroke-dashoffset:1;animation:d 1.8s ease .2s forwards}@keyframes d{to{stroke-dashoffset:0}}
+#rp{position:fixed;top:0;left:0;height:2px;width:0;background:var(--ac);z-index:30;transition:width .1s}
+#sr a.sel{background:var(--sf);box-shadow:inset 2px 0 0 var(--ac)}
+.toc button.on{color:var(--tx);border-color:var(--ac);font-weight:500}
+.hm{display:grid;grid-auto-flow:column;grid-template-rows:repeat(7,14px);gap:3px;overflow-x:auto;padding-bottom:4px}
+.hm i{width:14px;height:14px;border-radius:3px;background:var(--bd)}.hm i.l1{background:var(--ac);opacity:.35}.hm i.l2{background:var(--ac);opacity:.65}.hm i.l3{background:var(--ac)}
+.pn{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+.pn a{border:1px solid var(--bd);border-radius:8px;padding:14px 16px;text-decoration:none;transition:border-color .15s}
+.pn a:hover{border-color:var(--tx)}.pn small{display:block;color:var(--mut)}
+#toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,16px);background:var(--tx);color:var(--bg);padding:9px 16px;border-radius:6px;font-size:.9rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:40}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.rows a span:first-child{transition:transform .15s}.rows a:hover span:first-child{transform:translateX(4px)}
+.qb{position:sticky;top:57px;z-index:5;background:var(--bg);padding:8px 0;font-size:.9rem;color:var(--mut)}
+.fade{animation:f .3s ease both}@keyframes f{from{opacity:0}to{opacity:1}}
+footer{border-top:1px solid var(--bd);margin-top:72px;padding:24px 0;color:var(--mut);font-size:.88rem}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}.wv{stroke-dashoffset:0!important}}
+</style>
+</head>
+<body>
+<div id="rp"></div>
+<header><div class="bar">
+ <a class="logo" href="#home"><svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="10" cy="10" r="2.6" fill="var(--ac)"/></svg>SciKnowledge</a>
+ <nav id="nav"><ul>
+  <li><a href="#home" data-p="home">หน้าแรก</a></li>
+  <li><a href="#physics" data-p="physics">ฟิสิกส์</a></li>
+  <li><a href="#chemistry" data-p="chemistry">เคมี</a></li>
+  <li><a href="#biology" data-p="biology">ชีววิทยา</a></li>
+  <li><a href="#astronomy" data-p="astronomy">ดาราศาสตร์</a></li>
+  <li><a href="#quiz" data-p="quiz">แบบทดสอบ</a></li>
+  <li><a href="#notebook" data-p="notebook">สมุดข้อผิดพลาด</a></li>
+ </ul></nav>
+ <button class="ib" id="searchBtn" aria-label="ค้นหาบทเรียน"></button>
+ <button class="ib" id="themeBtn" aria-label="สลับโหมดสว่าง/มืด"></button>
+ <button class="ib" id="menuBtn" aria-label="เปิด/ปิดเมนู"></button>
+</div></header>
+<div id="sp" hidden><div class="sw"><input id="si" type="search" placeholder="ค้นหาบทเรียน เช่น พลังงาน, pH, ดีเอ็นเอ" autocomplete="off" aria-label="ค้นหาบทเรียน"><div id="sr"></div><p class="mut" style="font-size:.8rem;margin-top:8px">↑ ↓ เลือก · Enter เปิด · Esc ปิด · Ctrl+K เปิดค้นหาได้ทุกหน้า</p></div></div>
+<div id="toast" role="status"></div>
+<div class="wrap"><main id="app"></main>
+<footer>SciKnowledge – เนื้อหาเพื่อการศึกษา ควรตรวจสอบกับแหล่งอ้างอิงท้ายบทเสมอ</footer></div>
+
+<script>
+const SUB={
+ physics:{n:'ฟิสิกส์',d:'แรง พลังงาน ไฟฟ้า คลื่น และแสง'},
+ chemistry:{n:'เคมี',d:'อะตอม พันธะ สารละลาย กรด-เบส และปฏิกิริยา'},
+ biology:{n:'ชีววิทยา',d:'เซลล์ ร่างกาย พันธุกรรม และระบบนิเวศ'},
+ astronomy:{n:'ดาราศาสตร์',d:'ระบบสุริยะ ดาวฤกษ์ กาแล็กซี หลุมดำ และเอกภพ'}};
+
+const g='fill="none" stroke="currentColor" stroke-width="3"';
+const ICON={
+ physics:`<svg class="ic" viewBox="0 0 100 100"><ellipse cx="50" cy="50" rx="42" ry="16" ${g}/><ellipse cx="50" cy="50" rx="42" ry="16" ${g} transform="rotate(60 50 50)"/><ellipse cx="50" cy="50" rx="42" ry="16" ${g} transform="rotate(120 50 50)"/><circle cx="50" cy="50" r="7" fill="currentColor"/></svg>`,
+ chemistry:`<svg class="ic" viewBox="0 0 100 100"><path d="M40 12h20M44 12v30L22 82a6 6 0 0 0 5 9h46a6 6 0 0 0 5-9L56 42V12" ${g} stroke-linejoin="round"/><path d="M30 68h40l8 14a4 4 0 0 1-3 6H25a4 4 0 0 1-3-6z" fill="currentColor" opacity=".5"/></svg>`,
+ biology:`<svg class="ic" viewBox="0 0 100 100"><path d="M30 10c40 0 60 20 60 20s-8 40-45 55c-5 2-15-5-15-20S30 10 30 10z" fill="currentColor" opacity=".45"/><path d="M20 92C30 60 45 40 70 25" ${g}/></svg>`,
+ astronomy:`<svg class="ic" viewBox="0 0 100 100"><circle cx="50" cy="50" r="22" fill="currentColor" opacity=".5"/><ellipse cx="50" cy="50" rx="44" ry="11" ${g} transform="rotate(-20 50 50)"/><circle cx="14" cy="18" r="2" fill="currentColor"/><circle cx="86" cy="80" r="2.5" fill="currentColor"/></svg>`};
+
+
+/* ===== 5) บทเรียน (e=อธิบาย p=หลักการ f=สูตร c=ตัวอย่างคำนวณ d=ชีวิตประจำวัน x=ตัวอย่างเพิ่ม m=สรุป r=อ้างอิง) ===== */
+const LES={
+ motion:{s:'physics',t:'แรงและการเคลื่อนที่ในแนวตรง',
+  e:'การเคลื่อนที่อธิบายด้วยตำแหน่ง ความเร็ว และความเร่ง ความเร็วคืออัตราการเปลี่ยนตำแหน่ง ส่วนความเร่งคืออัตราการเปลี่ยนความเร็ว แรงเป็นปริมาณเวกเตอร์ มีทั้งขนาดและทิศทาง',
+  p:'เมื่อความเร่งคงที่ ใช้สมการการเคลื่อนที่ได้ โดย u คือความเร็วต้น v คือความเร็วปลาย a คือความเร่ง t คือเวลา และ s คือการกระจัด วัตถุตกอิสระใกล้ผิวโลกมีความเร่งประมาณ 9.8 m/s² เมื่อไม่นับแรงต้านอากาศ',
+  f:'v = u + at  |  s = ut + ½at²',
+  c:'รถเริ่มจากหยุดนิ่ง (u = 0) เร่ง 2 m/s² นาน 5 s → v = 0 + 2×5 = 10 m/s และ s = ½×2×5² = 25 m',
+  d:'รถเร่งออกตัวจากสัญญาณไฟจราจรมีความเร็วเพิ่มขึ้นเรื่อย ๆ ส่วนของที่หล่นจากมือจะเร็วขึ้นประมาณ 9.8 m/s ทุก 1 วินาที',
+  x:'วัตถุตกอิสระจากหยุดนิ่งนาน 2 s: v = 9.8×2 = 19.6 m/s และ s = ½×9.8×2² = 19.6 m',
+  m:'ความเร่งคือการเปลี่ยนความเร็ว ถ้าความเร่งคงที่ใช้ v = u + at และ s = ut + ½at²',
+  r:['OpenStax, University Physics Vol.1','https://openstax.org/books/university-physics-volume-1']},
+ newton:{s:'physics',t:'กฎการเคลื่อนที่ของนิวตัน',
+  e:'แรงคือการผลักหรือดึงที่ทำให้วัตถุเปลี่ยนความเร็วได้ เมื่อความเร็วเปลี่ยน เรียกว่าวัตถุมีความเร่ง นิวตันสรุปความสัมพันธ์ระหว่างแรง มวล และความเร่งไว้ 3 ข้อ',
+  p:'ข้อ 1 (ความเฉื่อย): ถ้าแรงลัพธ์เป็นศูนย์ วัตถุจะอยู่นิ่งหรือเคลื่อนที่ด้วยความเร็วคงที่ ข้อ 2: แรงลัพธ์เท่ากับมวลคูณความเร่ง ข้อ 3: แรงกิริยาและแรงปฏิกิริยามีขนาดเท่ากัน ทิศตรงข้าม และกระทำต่อวัตถุคนละก้อน',
+  f:'F = m × a  (F หน่วย N, m หน่วย kg, a หน่วย m/s²)',
+  c:'รถมวล 1,000 kg ได้รับแรงลัพธ์ 3,000 N → a = F ÷ m = 3,000 ÷ 1,000 = 3 m/s²',
+  d:'รถเบรกกะทันหัน ผู้โดยสารพุ่งไปข้างหน้าเพราะความเฉื่อย (ข้อ 1) และตอนพายเรือ ใบพายดันน้ำไปด้านหลัง น้ำดันเรือไปด้านหน้า (ข้อ 3)',
+  x:'ออกแรงผลักเท่ากัน รถเข็นเปล่าจะเร่งได้มากกว่ารถเข็นที่บรรทุกของเต็ม เพราะมวลน้อยกว่า',
+  m:'แรงลัพธ์ทำให้เกิดความเร่ง มวลมากเร่งยาก และแรงเกิดเป็นคู่เสมอ',
+  r:['OpenStax, University Physics Vol.1','https://openstax.org/books/university-physics-volume-1']},
+ work:{s:'physics',t:'งานและพลังงาน',
+  e:'งานคือพลังงานที่ถ่ายโอนเมื่อแรงทำให้วัตถุเคลื่อนที่ พลังงานที่พบบ่อยมีพลังงานจลน์ (จากการเคลื่อนที่) และพลังงานศักย์โน้มถ่วง (จากตำแหน่งที่สูง)',
+  p:'กฎการอนุรักษ์พลังงาน: พลังงานไม่สูญหายและไม่เกิดขึ้นใหม่ เพียงเปลี่ยนรูป กำลังคืออัตราการทำงาน หน่วยของพลังงานและงานคือจูล (J) หน่วยของกำลังคือวัตต์ (W)',
+  f:'W = F·s·cosθ  |  Ek = ½mv²  |  Ep = mgh  |  P = W ÷ t',
+  c:'ยกกล่อง 10 kg ขึ้นสูง 2 m (g = 9.8 m/s²) → Ep = 10×9.8×2 = 196 J',
+  d:'น้ำตกจากที่สูง พลังงานศักย์เปลี่ยนเป็นพลังงานจลน์ ใช้หมุนกังหันผลิตไฟฟ้าได้ และรถไฟเหาะเปลี่ยนพลังงานศักย์กับพลังงานจลน์สลับกันตลอดราง',
+  x:'ลูกบอล 2 kg ความเร็ว 3 m/s มี Ek = ½×2×3² = 9 J ถ้าความเร็วเพิ่มเป็น 2 เท่า Ek จะเพิ่มเป็น 4 เท่า เพราะ v ถูกยกกำลังสอง',
+  m:'งานคือการถ่ายโอนพลังงาน พลังงานเปลี่ยนรูปได้แต่ไม่หายไป Ek แปรตาม v² และ Ep แปรตามความสูง',
+  r:['OpenStax, University Physics Vol.1','https://openstax.org/books/university-physics-volume-1']},
+ em:{s:'physics',t:'ไฟฟ้าและแม่เหล็ก',
+  e:'กระแสไฟฟ้าคือการไหลของประจุไฟฟ้า แรงดันไฟฟ้า (V) ผลักดันให้กระแสไหลผ่านความต้านทาน (R) และกระแสไฟฟ้ายังสร้างสนามแม่เหล็กได้',
+  p:'สำหรับตัวต้านทานแบบโอห์มมิก V = IR ประจุชนิดเดียวกันผลักกัน ต่างชนิดดูดกัน ขั้วแม่เหล็กเหมือนกันผลักกัน ต่างขั้วดูดกัน กำลังไฟฟ้าคือพลังงานไฟฟ้าต่อวินาที',
+  f:'V = I × R  |  P = I × V',
+  c:'ตัวต้านทาน 20 Ω ต่อกับแบตเตอรี่ 12 V → I = V ÷ R = 12 ÷ 20 = 0.6 A และ P = 12 × 0.6 = 7.2 W',
+  d:'มอเตอร์ของพัดลมใช้กระแสไฟฟ้ากับสนามแม่เหล็กทำให้เกิดการหมุน และไฟฟ้าในบ้านในประเทศไทยใช้แรงดัน 220 V',
+  x:'สมมติเครื่องทำน้ำอุ่นกำลัง 4,400 W ใช้กับไฟ 220 V → I = P ÷ V = 4,400 ÷ 220 = 20 A',
+  m:'V = IR และ P = IV ประจุเหมือนกันผลักกัน ประจุต่างกันดูดกัน กระแสไฟฟ้าสร้างสนามแม่เหล็กได้',
+  r:['OpenStax, University Physics Vol.2','https://openstax.org/books/university-physics-volume-2']},
+ wave:{s:'physics',t:'คลื่นและเสียง',
+  e:'คลื่นถ่ายโอนพลังงานโดยไม่ได้พาสสารเคลื่อนที่ไปด้วย เสียงเป็นคลื่นกลตามยาว ต้องอาศัยตัวกลาง เช่น อากาศ น้ำ หรือของแข็ง จึงเดินทางผ่านสุญญากาศไม่ได้',
+  p:'ความเร็วคลื่นเท่ากับความถี่คูณความยาวคลื่น ความถี่มีหน่วยเฮิรตซ์ (Hz) เสียงในอากาศที่ 20 °C มีความเร็วประมาณ 343 m/s และหูมนุษย์ได้ยินโดยทั่วไปที่ราว 20–20,000 Hz',
+  f:'v = f × λ',
+  c:'เสียง 440 Hz ในอากาศ 343 m/s → λ = v ÷ f = 343 ÷ 440 ≈ 0.78 m',
+  d:'ตะโกนใส่หน้าผาแล้วได้ยินเสียงสะท้อน เพราะคลื่นเสียงสะท้อนกลับมาที่หูเรา',
+  x:'ได้ยินเสียงสะท้อนหลังตะโกน 2 วินาที ผนังห่างราว d = v × t ÷ 2 = 343 × 2 ÷ 2 = 343 m (หาร 2 เพราะเสียงเดินทางไปและกลับ)',
+  m:'เสียงต้องมีตัวกลาง v = fλ และเสียงในอากาศเร็วประมาณ 343 m/s',
+  r:['OpenStax, University Physics Vol.1','https://openstax.org/books/university-physics-volume-1']},
+ light:{s:'physics',t:'แสงและความเร็วแสง',
+  e:'แสงเป็นคลื่นแม่เหล็กไฟฟ้าที่เดินทางผ่านสุญญากาศได้โดยไม่ต้องมีตัวกลาง แสงที่ตามองเห็นเป็นเพียงช่วงแคบ ๆ ของคลื่นแม่เหล็กไฟฟ้า',
+  p:'ความเร็วแสงในสุญญากาศ (c) เท่ากับ 299,792,458 m/s เป็นค่าที่กำหนดไว้ตรงตัวในระบบหน่วย SI และไม่ขึ้นกับการเคลื่อนที่ของผู้สังเกต',
+  f:'d = c × t  (ระยะทาง = ความเร็วแสง × เวลา)',
+  c:'ดวงจันทร์ห่างเฉลี่ยราว 384,400 km → t = d ÷ c = 384,400 ÷ 299,792 ≈ 1.3 วินาที',
+  d:'เห็นฟ้าแลบก่อนได้ยินฟ้าร้อง เพราะเสียงในอากาศเดินทางประมาณ 343 m/s (ที่ 20 °C) ช้ากว่าแสงมาก',
+  x:'แสงดาวที่เรามองเห็นคือแสงที่ออกจากดาวเมื่อในอดีต ยิ่งดาวไกล ยิ่งเป็นภาพของอดีตที่นานกว่า',
+  m:'แสงเร็วที่สุดในเอกภพ ค่า c ≈ 3 × 10⁸ m/s ใช้คำนวณเวลาและระยะทางของแสงได้ด้วย d = c × t',
+  r:['NIST – Speed of light in vacuum','https://physics.nist.gov/cgi-bin/cuu/Value?c']},
+ atom:{s:'chemistry',t:'โครงสร้างอะตอม',
+  e:'อะตอมมีนิวเคลียสอยู่ตรงกลาง ภายในมีโปรตอนและนิวตรอน และมีอิเล็กตรอนอยู่รอบนิวเคลียส โปรตอนมีประจุบวก อิเล็กตรอนมีประจุลบ ส่วนนิวตรอนไม่มีประจุ',
+  p:'เลขอะตอม (Z) คือจำนวนโปรตอน เลขมวล (A) คือจำนวนโปรตอนรวมนิวตรอน อะตอมเป็นกลางมีโปรตอนเท่ากับอิเล็กตรอน ไอโซโทปคืออะตอมของธาตุเดียวกัน (Z เท่ากัน) ที่มีจำนวนนิวตรอนต่างกัน ส่วนไอออนคืออะตอมที่ได้รับหรือเสียอิเล็กตรอน',
+  f:'จำนวนนิวตรอน = A − Z',
+  c:'คาร์บอน-14 มี Z = 6 และ A = 14 → นิวตรอน = 14 − 6 = 8 ตัว',
+  d:'ไอโซโทปคาร์บอน-14 ใช้หาอายุของซากพืชซากสัตว์โบราณ',
+  x:'อะตอมโซเดียม (Z = 11) เสียอิเล็กตรอน 1 ตัวกลายเป็น Na⁺ จะมีอิเล็กตรอน 10 ตัว แต่ยังมีโปรตอน 11 ตัวเท่าเดิม',
+  m:'โปรตอนกำหนดชนิดของธาตุ นิวตรอนกำหนดไอโซโทป และอิเล็กตรอนที่เปลี่ยนไปทำให้เกิดไอออน',
+  r:['OpenStax, Chemistry 2e','https://openstax.org/books/chemistry-2e']},
+ bond:{s:'chemistry',t:'พันธะเคมี',
+  e:'พันธะเคมีคือแรงที่ยึดอะตอมไว้ด้วยกัน พันธะไอออนิกเกิดจากการให้และรับอิเล็กตรอน มักเกิดระหว่างโลหะกับอโลหะ ส่วนพันธะโคเวเลนต์เกิดจากการใช้อิเล็กตรอนร่วมกันระหว่างอโลหะ',
+  p:'อะตอมจำนวนมากสร้างพันธะเพื่อให้มีเวเลนซ์อิเล็กตรอนเสถียร เช่น มี 8 ตัวตามกฎออกเตต สารไอออนิกมักมีจุดหลอมเหลวสูง และนำไฟฟ้าเมื่อหลอมเหลวหรือละลายน้ำ',
+  f:'Na → Na⁺ + e⁻  |  Cl + e⁻ → Cl⁻',
+  c:'น้ำ H₂O: ออกซิเจน 1 อะตอมใช้อิเล็กตรอนร่วมกับไฮโดรเจน 2 อะตอม เกิดพันธะโคเวเลนต์ O–H 2 พันธะ',
+  d:'เกลือแกง (NaCl) เป็นสารไอออนิก ละลายน้ำแล้วนำไฟฟ้าได้ ส่วนน้ำตาลทรายเป็นสารโคเวเลนต์ ละลายน้ำแล้วไม่นำไฟฟ้า',
+  x:'แก๊สออกซิเจน O₂ มีอะตอมออกซิเจน 2 อะตอมใช้อิเล็กตรอนร่วมกัน 2 คู่ เรียกว่าพันธะคู่',
+  m:'ไอออนิกคือให้-รับอิเล็กตรอน โคเวเลนต์คือใช้อิเล็กตรอนร่วมกัน',
+  r:['OpenStax, Chemistry 2e','https://openstax.org/books/chemistry-2e']},
+ solution:{s:'chemistry',t:'สารละลาย',
+  e:'สารละลายคือสารผสมเนื้อเดียว ประกอบด้วยตัวถูกละลายกับตัวทำละลาย เช่น เกลือ (ตัวถูกละลาย) ละลายในน้ำ (ตัวทำละลาย)',
+  p:'ความเข้มข้นบอกปริมาณตัวถูกละลายในสารละลาย โมลาริตี (M) คือจำนวนโมลของตัวถูกละลายต่อปริมาตรสารละลาย 1 ลิตร การเจือจางด้วยตัวทำละลายไม่เปลี่ยนจำนวนโมลของตัวถูกละลาย',
+  f:'M = n ÷ V (V หน่วยลิตร)  |  M₁V₁ = M₂V₂',
+  c:'NaCl 0.5 mol ในสารละลาย 250 mL (0.25 L) → M = 0.5 ÷ 0.25 = 2 mol/L',
+  d:'น้ำเกลือที่ใส่เกลือมากจะเข้มข้นกว่า และน้ำอัดลมคือสารละลายที่มีแก๊สคาร์บอนไดออกไซด์ละลายอยู่ในน้ำ',
+  x:'เจือจางสารละลาย 2 M จำนวน 50 mL ให้เป็น 100 mL → M₂ = (2 × 50) ÷ 100 = 1 M',
+  m:'สารละลาย = ตัวถูกละลาย + ตัวทำละลาย ความเข้มข้น M = n ÷ V และเจือจางแล้วจำนวนโมลเท่าเดิม',
+  r:['OpenStax, Chemistry 2e','https://openstax.org/books/chemistry-2e']},
+ acid:{s:'chemistry',t:'กรด เบส และค่า pH',
+  e:'สารละลายกรดมีไฮโดรเจนไอออน (H⁺) มาก สารละลายเบสมีไฮดรอกไซด์ไอออน (OH⁻) มาก ค่า pH ใช้บอกระดับความเป็นกรด-เบส',
+  p:'pH < 7 เป็นกรด, pH = 7 เป็นกลาง (ที่ 25 °C), pH > 7 เป็นเบส pH เป็นสเกลลอการิทึม: pH ลดลง 1 หน่วย ความเข้มข้น H⁺ เพิ่มขึ้น 10 เท่า',
+  f:'pH = −log[H⁺]  ([H⁺] หน่วย mol/L)',
+  c:'สารละลายที่ [H⁺] = 1×10⁻³ mol/L → pH = −log(10⁻³) = 3',
+  d:'น้ำมะนาวมีฤทธิ์เป็นกรด ส่วนยาลดกรดในกระเพาะมีฤทธิ์เป็นเบสอ่อน ช่วยลดความเป็นกรด',
+  x:'น้ำส้มสายชูมี pH ราว 2–3 จึงเป็นกรดมากกว่ากาแฟที่มี pH ราว 5',
+  m:'pH ต่ำคือกรด pH สูงคือเบส และต่างกัน 1 หน่วย = ต่างกัน 10 เท่า',
+  r:['OpenStax, Chemistry 2e','https://openstax.org/books/chemistry-2e']},
+ table:{s:'chemistry',t:'ตารางธาตุ',
+  e:'ตารางธาตุจัดธาตุตามเลขอะตอม ธาตุในแนวตั้งเดียวกัน (หมู่) มักมีสมบัติทางเคมีคล้ายกัน เพราะมีอิเล็กตรอนวงนอกสุดจำนวนใกล้เคียงกัน',
+  p:'เลขอะตอม (Z) คือจำนวนโปรตอนในนิวเคลียส ตารางมี 118 ธาตุ 7 คาบ (แถวนอน) และ 18 หมู่ (แถวตั้ง) อะตอมที่เป็นกลางมีอิเล็กตรอนเท่ากับโปรตอน',
+  f:'จำนวนอิเล็กตรอน (อะตอมเป็นกลาง) = จำนวนโปรตอน = Z',
+  c:'ธาตุที่ Z = 11 คือโซเดียม (Na) อะตอมเป็นกลางมีโปรตอน 11 ตัวและอิเล็กตรอน 11 ตัว',
+  d:'โซเดียมเป็นส่วนประกอบของเกลือแกง (NaCl) ส่วนฮีเลียมใช้บรรจุบอลลูน เพราะเบากว่าอากาศและไม่ติดไฟ',
+  x:'ลิเทียม โซเดียม และโพแทสเซียมอยู่หมู่ 1 จึงทำปฏิกิริยากับน้ำได้รุนแรงคล้ายกัน',
+  m:'ตารางธาตุเรียงตามเลขอะตอม (จำนวนโปรตอน) และธาตุหมู่เดียวกันมีสมบัติคล้ายกัน',
+  r:['IUPAC – Periodic Table of Elements','https://iupac.org/what-we-do/periodic-table-of-elements/']},
+ reaction:{s:'chemistry',t:'ปฏิกิริยาเคมี',
+  e:'ปฏิกิริยาเคมีคือการเปลี่ยนสารตั้งต้นเป็นผลิตภัณฑ์ โดยพันธะเคมีเดิมแตกและเกิดพันธะใหม่ สังเกตได้จากการเกิดแก๊ส เปลี่ยนสี เกิดตะกอน หรืออุณหภูมิเปลี่ยน',
+  p:'กฎทรงมวล: มวลรวมก่อนและหลังปฏิกิริยาเท่ากัน จึงต้องดุลสมการให้จำนวนอะตอมของแต่ละธาตุเท่ากันทั้งสองข้าง ปฏิกิริยาคายความร้อนปล่อยพลังงานออกมา ส่วนปฏิกิริยาดูดความร้อนรับพลังงานเข้าไป',
+  f:'2H₂ + O₂ → 2H₂O',
+  c:'CH₄ + 2O₂ → CO₂ + 2H₂O ตรวจอะตอม: C 1 = 1, H 4 = 4, O 4 = 4 จึงดุลแล้ว',
+  d:'เหล็กเป็นสนิมเพราะทำปฏิกิริยากับออกซิเจนและน้ำ ส่วนการเผาไหม้แก๊สหุงต้มเป็นปฏิกิริยาคายความร้อน',
+  x:'ผสมเบกกิ้งโซดากับน้ำส้มสายชูจะเกิดฟอง เพราะได้แก๊สคาร์บอนไดออกไซด์',
+  m:'ปฏิกิริยาเคมีเปลี่ยนสารตั้งต้นเป็นผลิตภัณฑ์ และมวลรวมไม่เปลี่ยน จึงต้องดุลสมการ',
+  r:['OpenStax, Chemistry 2e','https://openstax.org/books/chemistry-2e']},
+ cell:{s:'biology',t:'โครงสร้างเซลล์',
+  e:'เซลล์เป็นหน่วยพื้นฐานของสิ่งมีชีวิต เซลล์พืชและเซลล์สัตว์เป็นเซลล์แบบยูคาริโอต คือมีนิวเคลียสและออร์แกเนลล์ที่มีเยื่อหุ้ม',
+  p:'เยื่อหุ้มเซลล์ควบคุมการผ่านเข้าออกของสาร นิวเคลียสเก็บดีเอ็นเอ ไมโทคอนเดรียสร้าง ATP จากการหายใจระดับเซลล์ ไรโบโซมสร้างโปรตีน เซลล์พืชมีผนังเซลล์ คลอโรพลาสต์ และแวคิวโอลกลางขนาดใหญ่ ซึ่งเซลล์สัตว์ไม่มี',
+  f:'กำลังขยายรวม = กำลังขยายเลนส์ใกล้ตา × กำลังขยายเลนส์ใกล้วัตถุ',
+  c:'เลนส์ใกล้ตา 10× และเลนส์ใกล้วัตถุ 40× → กำลังขยายรวม = 10 × 40 = 400 เท่า',
+  d:'เซลล์เยื่อหอมแดงดูด้วยกล้องจุลทรรศน์ในห้องเรียนจะเห็นผนังเซลล์ชัดเจน ซึ่งเป็นลักษณะของเซลล์พืช',
+  x:'เซลล์กล้ามเนื้อใช้พลังงานมาก จึงมีไมโทคอนเดรียจำนวนมาก',
+  m:'เซลล์คือหน่วยของชีวิต ออร์แกเนลล์แต่ละชนิดทำหน้าที่เฉพาะ และเซลล์พืชต่างจากเซลล์สัตว์ที่ผนังเซลล์และคลอโรพลาสต์',
+  r:['OpenStax, Biology 2e','https://openstax.org/books/biology-2e']},
+ body:{s:'biology',t:'ระบบร่างกายมนุษย์: หมุนเวียนเลือด หายใจ และย่อยอาหาร',
+  e:'ร่างกายประกอบด้วยหลายระบบที่ทำงานร่วมกัน ระบบหมุนเวียนเลือดลำเลียงสารผ่านหลอดเลือด ระบบหายใจนำออกซิเจนเข้าและกำจัดคาร์บอนไดออกไซด์ ระบบย่อยอาหารเปลี่ยนอาหารให้เป็นสารที่ร่างกายดูดซึมได้',
+  p:'หัวใจมนุษย์มี 4 ห้อง เลือดที่ถูกสูบออกจากห้องล่างซ้ายไปตามหลอดเลือดแดงเพื่อเลี้ยงร่างกาย แล้วกลับเข้าห้องบนขวาทางหลอดเลือดดำ การแลกเปลี่ยนแก๊สเกิดที่ถุงลมในปอด และสารอาหารส่วนใหญ่ถูกดูดซึมที่ลำไส้เล็ก',
+  f:'ปริมาณเลือดที่สูบฉีดต่อนาที = อัตราการเต้นของหัวใจ × ปริมาตรเลือดต่อครั้ง',
+  c:'หัวใจเต้น 70 ครั้ง/นาที ครั้งละ 70 mL → 70 × 70 = 4,900 mL/นาที ≈ 4.9 ลิตร/นาที',
+  d:'ตอนออกกำลังกายหัวใจเต้นเร็วและหายใจถี่ เพื่อส่งออกซิเจนให้กล้ามเนื้อมากขึ้น',
+  x:'ผนังลำไส้เล็กมีวิลลัสจำนวนมาก ช่วยเพิ่มพื้นที่ผิวสำหรับดูดซึมสารอาหาร',
+  m:'หัวใจมี 4 ห้อง ปอดแลกเปลี่ยนแก๊สที่ถุงลม และลำไส้เล็กเป็นที่ดูดซึมสารอาหารหลัก',
+  r:['OpenStax, Anatomy and Physiology 2e','https://openstax.org/books/anatomy-and-physiology-2e']},
+ photo:{s:'biology',t:'การสังเคราะห์ด้วยแสง',
+  e:'พืช สาหร่าย และแบคทีเรียบางชนิดใช้พลังงานแสงเปลี่ยนคาร์บอนไดออกไซด์กับน้ำเป็นน้ำตาล ในพืชเกิดที่คลอโรพลาสต์ซึ่งมีคลอโรฟิลล์ดูดกลืนแสง',
+  p:'พลังงานแสงถูกเก็บไว้ในพันธะเคมีของกลูโคส และมีแก๊สออกซิเจนเป็นผลพลอยได้ จำนวนอะตอมแต่ละชนิดก่อนและหลังปฏิกิริยาเท่ากัน',
+  f:'6CO₂ + 6H₂O + พลังงานแสง → C₆H₁₂O₆ + 6O₂',
+  c:'สร้างกลูโคส 1 mol ต้องใช้ CO₂ 6 mol และน้ำ 6 mol พร้อมปล่อย O₂ 6 mol',
+  d:'ต้นไม้ในเมืองดูดซับ CO₂ และปล่อย O₂ ส่วนผักใบเขียวมีสีเขียวเพราะมีคลอโรฟิลล์',
+  x:'ใบพืชที่ถูกบังแสงตลอดจะสร้างน้ำตาลได้น้อยกว่าใบที่ได้รับแสง',
+  m:'แสง + CO₂ + น้ำ ได้กลูโคสและออกซิเจน เกิดในคลอโรพลาสต์',
+  r:['OpenStax, Biology 2e','https://openstax.org/books/biology-2e']},
+ dna:{s:'biology',t:'พันธุกรรมและดีเอ็นเอ',
+  e:'ดีเอ็นเอ (DNA) เป็นโมเลกุลเก็บข้อมูลพันธุกรรม มีโครงสร้างเป็นเกลียวคู่ ประกอบด้วยนิวคลีโอไทด์ที่มีเบส 4 ชนิด คือ A, T, C และ G',
+  p:'เบสจับคู่แบบจำเพาะ A–T และ C–G ดังนั้นในดีเอ็นเอสายคู่ ปริมาณ A = T และ C = G (กฎของชาร์กาฟฟ์)',
+  f:'A = T, C = G และ A + T + C + G = 100%',
+  c:'ถ้า A = 20% → T = 20% ที่เหลือ 60% เป็น C + G ซึ่งเท่ากัน จึงได้ C = G = 30%',
+  d:'ลักษณะต่าง ๆ เช่น หมู่เลือด ถ่ายทอดจากพ่อแม่สู่ลูกผ่านยีนซึ่งเป็นส่วนของดีเอ็นเอ',
+  x:'สายหนึ่งมีลำดับเบส ATGC สายคู่สมของมันคือ TACG',
+  m:'DNA เก็บรหัสพันธุกรรมด้วยเบส A T C G โดย A คู่ T และ C คู่ G',
+  r:['NHGRI – Deoxyribonucleic Acid','https://www.genome.gov/genetics-glossary/Deoxyribonucleic-Acid']},
+ eco:{s:'biology',t:'ระบบนิเวศ',
+  e:'ระบบนิเวศคือกลุ่มสิ่งมีชีวิตและสิ่งแวดล้อมที่ไม่มีชีวิตซึ่งมีปฏิสัมพันธ์กัน สิ่งมีชีวิตแบ่งตามบทบาทเป็นผู้ผลิต ผู้บริโภค และผู้ย่อยสลาย',
+  p:'พลังงานไหลทางเดียวจากดวงอาทิตย์ผ่านผู้ผลิตไปยังผู้บริโภคตามลำดับขั้นอาหาร ส่วนสารต่าง ๆ หมุนเวียนกลับมาใช้ใหม่ได้ พลังงานที่ส่งต่อไปยังลำดับขั้นถัดไปมีประมาณ 10% โดยประมาณ ที่เหลือสูญเสียเป็นความร้อนและใช้ในกิจกรรมของสิ่งมีชีวิต',
+  f:'พลังงานลำดับขั้นถัดไป ≈ 10% × พลังงานลำดับขั้นก่อนหน้า',
+  c:'ผู้ผลิตมีพลังงาน 10,000 kJ → ผู้บริโภคลำดับ 1 ≈ 1,000 kJ → ผู้บริโภคลำดับ 2 ≈ 100 kJ',
+  d:'ห่วงโซ่อาหาร หญ้า → ตั๊กแตน → กบ → งู และเห็ดราช่วยย่อยสลายซากใบไม้ให้กลายเป็นแร่ธาตุในดิน',
+  x:'เพราะพลังงานสูญเสียมากในแต่ละขั้น ห่วงโซ่อาหารจึงมักมีไม่กี่ลำดับขั้น',
+  m:'พลังงานไหลทางเดียวและลดลงตามลำดับขั้น ส่วนสารหมุนเวียนกลับมาใช้ใหม่',
+  r:['OpenStax, Biology 2e','https://openstax.org/books/biology-2e']},
+ solar:{s:'astronomy',t:'ระบบสุริยะ',
+  e:'ระบบสุริยะมีดวงอาทิตย์ซึ่งเป็นดาวฤกษ์อยู่ที่ศูนย์กลาง และมีดาวเคราะห์ 8 ดวงโคจรรอบ',
+  p:'ดาวเคราะห์เรียงจากใกล้ดวงอาทิตย์: พุธ ศุกร์ โลก อังคาร พฤหัสบดี เสาร์ ยูเรนัส เนปจูน พลูโตถูกจัดเป็นดาวเคราะห์แคระโดย IAU เมื่อปี ค.ศ. 2006',
+  f:'1 AU = 149,597,870.7 km  |  เวลาของแสง ≈ ระยะ (AU) × 499 วินาที',
+  c:'ดาวพฤหัสบดีห่างราว 5.2 AU แสงใช้เวลา ≈ 5.2 × 499 ≈ 2,600 วินาที ≈ 43 นาที',
+  d:'โลกโคจรรอบดวงอาทิตย์ 1 รอบใช้เวลาประมาณ 365.25 วัน จึงนับเป็น 1 ปี',
+  x:'ดาวศุกร์ร้อนที่สุดในบรรดาดาวเคราะห์ แม้ดาวพุธจะใกล้ดวงอาทิตย์กว่า เพราะบรรยากาศหนาของศุกร์เก็บความร้อนไว้',
+  m:'ดวงอาทิตย์เป็นศูนย์กลาง มีดาวเคราะห์ 8 ดวง และใช้หน่วย AU วัดระยะในระบบสุริยะ',
+  r:['NASA – Solar System','https://science.nasa.gov/solar-system/']},
+ star:{s:'astronomy',t:'ดาวฤกษ์และปีแสง',
+  e:'ดาวฤกษ์เป็นทรงกลมแก๊สร้อนขนาดใหญ่ที่เปล่งแสงด้วยตัวเอง ดวงอาทิตย์ก็เป็นดาวฤกษ์ดวงหนึ่ง',
+  p:'ในแกนกลางของดาวฤกษ์ ไฮโดรเจนหลอมรวมเป็นฮีเลียมด้วยนิวเคลียร์ฟิวชัน และปลดปล่อยพลังงานออกมา ระยะทางระหว่างดาวนิยมวัดเป็นปีแสง ซึ่งเป็นหน่วยระยะทาง ไม่ใช่เวลา',
+  f:'1 ปีแสง = c × 1 ปี',
+  c:'c ≈ 299,792 km/s และ 1 ปี ≈ 31,557,600 s → 1 ปีแสง ≈ 9.46 × 10¹² km',
+  d:'พร็อกซิมาเซนทอรี ดาวฤกษ์ที่อยู่ใกล้ดวงอาทิตย์ที่สุด ห่างราว 4.2 ปีแสง แสงที่เราเห็นจึงออกเดินทางมาราว 4.2 ปี',
+  x:'แสงดวงอาทิตย์ใช้เวลาราว 8 นาที 20 วินาทีถึงโลก ส่วนแสงดาวดวงอื่นใช้เวลาหลายปีขึ้นไป',
+  m:'ดาวฤกษ์ผลิตพลังงานจากฟิวชัน และปีแสงเป็นหน่วยระยะทางประมาณ 9.46 × 10¹² km',
+  r:['NASA – Stars','https://science.nasa.gov/universe/stars/']},
+ galaxy:{s:'astronomy',t:'กาแล็กซี',
+  e:'กาแล็กซีคือระบบขนาดใหญ่ของดาวฤกษ์ แก๊ส ฝุ่น และสสารมืดที่ยึดกันด้วยแรงโน้มถ่วง ระบบสุริยะอยู่ในกาแล็กซีทางช้างเผือกซึ่งเป็นกาแล็กซีก้นหอยแบบมีคาน',
+  p:'กาแล็กซีแบ่งตามรูปร่างได้เป็นก้นหอย รี และไม่มีรูปร่างแน่นอน ทางช้างเผือกกว้างราว 100,000 ปีแสง และมีดาวฤกษ์หลายร้อยพันล้านดวง กาแล็กซีแอนดรอเมดาซึ่งเป็นกาแล็กซีใหญ่ใกล้เคียงห่างราว 2.5 ล้านปีแสง',
+  f:'ระยะทาง (km) ≈ ระยะทาง (ปีแสง) × 9.46 × 10¹²',
+  c:'ทางช้างเผือกกว้าง 1 × 10⁵ ปีแสง → 1 × 10⁵ × 9.46 × 10¹² ≈ 9.5 × 10¹⁷ km',
+  d:'แสงจากแอนดรอเมดาที่เรามองเห็นออกเดินทางมาราว 2.5 ล้านปี และแถบสว่างทางช้างเผือกบนท้องฟ้ามืดคือการมองเข้าไปทางจานของกาแล็กซีเรา',
+  x:'ดวงอาทิตย์อยู่ห่างจากศูนย์กลางทางช้างเผือกราว 26,000 ปีแสง',
+  m:'กาแล็กซีคือกลุ่มดาวขนาดมหึมาที่ยึดกันด้วยแรงโน้มถ่วง และเราอยู่ในทางช้างเผือก',
+  r:['NASA – Galaxies','https://science.nasa.gov/universe/galaxies/']},
+ blackhole:{s:'astronomy',t:'หลุมดำ',
+  e:'หลุมดำคือบริเวณที่แรงโน้มถ่วงรุนแรงมากจนแม้แต่แสงก็หลุดออกมาไม่ได้ เมื่ออยู่ภายในขอบเขตที่เรียกว่าขอบฟ้าเหตุการณ์ หลุมดำมวลระดับดาวฤกษ์เกิดจากดาวมวลมากที่สิ้นอายุ',
+  p:'ขนาดของขอบฟ้าเหตุการณ์ของหลุมดำที่ไม่หมุนบอกด้วยรัศมีชวาร์สชิลด์ หลุมดำไม่ได้ดูดทุกสิ่งเข้าไป วัตถุที่อยู่ห่างออกไปโคจรรอบได้เหมือนโคจรรอบวัตถุปกติที่มีมวลเท่ากัน',
+  f:'Rs = 2GM ÷ c²  ≈ 2.95 km × (มวลหลุมดำ ÷ มวลดวงอาทิตย์)',
+  c:'หลุมดำมวล 10 เท่าของดวงอาทิตย์ → Rs ≈ 2.95 × 10 ≈ 29.5 km',
+  d:'ภาพหลุมดำภาพแรกของ M87 เผยแพร่ในปี ค.ศ. 2019 โดยความร่วมมือ Event Horizon Telescope',
+  x:'ถ้าดวงอาทิตย์ถูกแทนที่ด้วยหลุมดำมวลเท่ากัน โลกจะยังโคจรเหมือนเดิม เพราะแรงโน้มถ่วงที่ระยะนั้นไม่เปลี่ยน เพียงแต่ไม่มีแสงและความร้อน',
+  m:'หลุมดำคือบริเวณที่แสงหนีไม่ได้ ขนาดขอบฟ้าเหตุการณ์แปรตามมวล และหลุมดำไม่ได้ดูดทุกสิ่ง',
+  r:['NASA – Black Holes','https://science.nasa.gov/universe/black-holes/']},
+ universe:{s:'astronomy',t:'การกำเนิดเอกภพ',
+  e:'ทฤษฎีบิกแบงอธิบายว่าเอกภพขยายตัวมาจากสภาวะที่ร้อนและหนาแน่นมากเมื่อประมาณ 13.8 พันล้านปีก่อน ไม่ใช่การระเบิดในอวกาศที่มีอยู่แล้ว แต่คือตัวอวกาศเองที่ขยายตัว',
+  p:'หลักฐานสำคัญมี 3 อย่าง คือ กาแล็กซีส่วนใหญ่ถอยห่างจากเรา โดยยิ่งไกลยิ่งถอยเร็ว (กฎฮับเบิล) รังสีไมโครเวฟพื้นหลังจักรวาล และสัดส่วนของธาตุเบา เช่น ไฮโดรเจนและฮีเลียมในเอกภพ',
+  f:'v = H₀ × d  (H₀ ≈ 70 km/s ต่อ Mpc โดยประมาณ ค่าที่วัดจากแต่ละวิธียังต่างกันเล็กน้อย)',
+  c:'กาแล็กซีห่าง 100 Mpc → v ≈ 70 × 100 = 7,000 km/s',
+  d:'ยิ่งมองไกลด้วยกล้องโทรทรรศน์ ยิ่งเห็นเอกภพในอดีตที่เก่าแก่กว่า เพราะแสงใช้เวลาเดินทางมาถึงเรานาน',
+  x:'เพนเซียสและวิลสันพบรังสีไมโครเวฟพื้นหลังโดยบังเอิญราวปี ค.ศ. 1964 ซึ่งกลายเป็นหลักฐานสำคัญของบิกแบง',
+  m:'เอกภพมีอายุราว 13.8 พันล้านปี กำลังขยายตัว และมีหลักฐานหลายด้านสนับสนุนบิกแบง',
+  r:['NASA – Universe','https://science.nasa.gov/universe/']}};
+
+/* ===== 6) คลังข้อสอบ (o=ตัวเลือก a=ข้อถูก(เริ่ม0) l=บทเรียน v=ระดับ 1-3 e=เหตุผล) ===== */
+const BANK=[
+ {q:'ข้อใดคือสูตรกฎข้อ 2 ของนิวตัน?',o:['F = ma','F = m/a','F = a/m','F = m + a'],a:0,l:'newton',v:1,e:'แรงลัพธ์เท่ากับมวลคูณความเร่ง สูตรอื่นทำให้หน่วยไม่เป็นนิวตัน (N = kg·m/s²)'},
+ {q:'รถมวล 1,200 kg ได้รับแรงลัพธ์ 2,400 N จะมีความเร่งกี่ m/s²?',o:['2','0.5','1,200','2,880,000'],a:0,l:'newton',v:2,e:'a = F ÷ m = 2,400 ÷ 1,200 = 2 m/s² ส่วนค่า 0.5 เกิดจากการหารกลับด้าน'},
+ {q:'ความเร็วแสงในสุญญากาศมีค่าประมาณเท่าใด?',o:['3 × 10⁸ m/s','3 × 10⁴ m/s','340 m/s','3 × 10³ m/s'],a:0,l:'light',v:1,e:'ค่ากำหนดคือ 299,792,458 m/s ≈ 3 × 10⁸ m/s ส่วน 340 m/s คือความเร็วเสียงในอากาศ'},
+ {q:'แสงเดินทางจากดวงจันทร์ (384,400 km) ถึงโลกใช้เวลาประมาณกี่วินาที?',o:['1.3','13','130','0.13'],a:0,l:'light',v:3,e:'t = d ÷ c = 384,400 ÷ 299,792 ≈ 1.3 วินาที'},
+ {q:'สารละลายที่มี pH = 3 เป็นสารชนิดใด?',o:['กรด','เบส','กลาง','บอกไม่ได้'],a:0,l:'acid',v:1,e:'pH ต่ำกว่า 7 เป็นกรด'},
+ {q:'ถ้า pH ลดจาก 5 เป็น 3 ความเข้มข้น H⁺ เปลี่ยนไปอย่างไร?',o:['เพิ่มขึ้น 100 เท่า','เพิ่มขึ้น 2 เท่า','ลดลง 100 เท่า','ไม่เปลี่ยน'],a:0,l:'acid',v:2,e:'pH เป็นลอการิทึม ลดลง 1 หน่วย H⁺ เพิ่ม 10 เท่า ลด 2 หน่วยจึงเพิ่ม 10² = 100 เท่า'},
+ {q:'ตารางธาตุจัดเรียงธาตุตามอะไร?',o:['เลขอะตอม','จุดเดือด','ปีที่ค้นพบ','ความหนาแน่น'],a:0,l:'table',v:1,e:'ตารางธาตุสมัยใหม่เรียงตามเลขอะตอม คือจำนวนโปรตอน'},
+ {q:'อะตอมเป็นกลางของธาตุที่มีเลขอะตอม 11 มีอิเล็กตรอนกี่ตัว และเป็นธาตุอะไร?',o:['11 ตัว โซเดียม','11 ตัว นีออน','10 ตัว โซเดียม','12 ตัว แมกนีเซียม'],a:0,l:'table',v:3,e:'Z = 11 คือโซเดียม (นีออนคือ Z = 10) อะตอมเป็นกลางมีอิเล็กตรอนเท่าโปรตอน = 11'},
+ {q:'ผลผลิตของการสังเคราะห์ด้วยแสงคือข้อใด?',o:['กลูโคสและออกซิเจน','น้ำและ CO₂','โปรตีนและไนโตรเจน','แป้งและไฮโดรเจน'],a:0,l:'photo',v:1,e:'สมการ: 6CO₂ + 6H₂O + แสง → C₆H₁₂O₆ + 6O₂ น้ำและ CO₂ เป็นสารตั้งต้น ไม่ใช่ผลผลิต'},
+ {q:'สร้างกลูโคส 1 โมล ต้องใช้ CO₂ กี่โมล?',o:['6','1','12','2'],a:0,l:'photo',v:2,e:'จากสมการ 6CO₂ ให้ C₆H₁₂O₆ 1 โมล'},
+ {q:'ในดีเอ็นเอ เบส A จับคู่กับเบสใด?',o:['T','C','G','A'],a:0,l:'dna',v:1,e:'A จับคู่กับ T เสมอ ส่วน C จับคู่กับ G'},
+ {q:'ดีเอ็นเอสายคู่มีเบส A อยู่ 20% จะมีเบส G กี่ %?',o:['30%','20%','40%','60%'],a:0,l:'dna',v:3,e:'A = T = 20% เหลือ 60% แบ่งให้ C และ G เท่ากัน จึงได้ G = 30%'},
+ {q:'ระบบสุริยะมีดาวเคราะห์กี่ดวง?',o:['8','9','7','10'],a:0,l:'solar',v:1,e:'มี 8 ดวง พลูโตถูกจัดเป็นดาวเคราะห์แคระตั้งแต่ปี ค.ศ. 2006'},
+ {q:'ดาวพฤหัสบดีห่างดวงอาทิตย์ราว 5.2 AU แสงจากดวงอาทิตย์ใช้เวลาถึงดาวพฤหัสบดีประมาณเท่าใด?',o:['43 นาที','8 นาที','5.2 วินาที','5 ชั่วโมง'],a:0,l:'solar',v:2,e:'แสงใช้ราว 499 วินาทีต่อ 1 AU จึงได้ 5.2 × 499 ≈ 2,600 วินาที ≈ 43 นาที'},
+ {q:'ดาวฤกษ์ผลิตพลังงานด้วยกระบวนการใด?',o:['นิวเคลียร์ฟิวชัน','การเผาไหม้ด้วยออกซิเจน','นิวเคลียร์ฟิชชันของยูเรเนียม','ปฏิกิริยาเคมีของแก๊สเหลว'],a:0,l:'star',v:2,e:'ในแกนกลาง ไฮโดรเจนหลอมรวมเป็นฮีเลียม ซึ่งคือฟิวชัน ไม่ใช่การเผาไหม้หรือการแตกตัวของนิวเคลียส'},
+ {q:'1 ปีแสงคืออะไร?',o:['ระยะทางที่แสงเดินทางใน 1 ปี','เวลาที่แสงใช้เดินทาง 1 ปี','ความสว่างของดาว','ความเร็วแสงต่อปี'],a:0,l:'star',v:3,e:'ปีแสงเป็นหน่วยระยะทาง ≈ 9.46 × 10¹² km ไม่ใช่หน่วยเวลา'},
+ {q:'ความเร่งคืออะไร?',o:['อัตราการเปลี่ยนความเร็ว','อัตราการเปลี่ยนตำแหน่ง','ระยะทางทั้งหมดที่เดินทาง','แรงที่กระทำต่อวัตถุ'],a:0,l:'motion',v:1,e:'ความเร่งคืออัตราการเปลี่ยนความเร็ว ส่วนอัตราการเปลี่ยนตำแหน่งคือความเร็ว'},
+ {q:'รถเริ่มจากหยุดนิ่ง เร่ง 2 m/s² นาน 5 วินาที จะมีความเร็วกี่ m/s?',o:['10','2.5','7','25'],a:0,l:'motion',v:2,e:'v = u + at = 0 + 2×5 = 10 m/s ส่วน 25 คือระยะทางที่เคลื่อนที่ (เมตร) ไม่ใช่ความเร็ว'},
+ {q:'วัตถุตกอิสระจากหยุดนิ่งนาน 2 วินาที (g = 9.8 m/s²) เคลื่อนที่ลงกี่เมตร?',o:['19.6','9.8','39.2','4.9'],a:0,l:'motion',v:3,e:'s = ½gt² = ½×9.8×4 = 19.6 m ค่า 39.2 เกิดจากลืมคูณ ½'},
+ {q:'พลังงานศักย์โน้มถ่วงคำนวณจากสูตรใด?',o:['mgh','½mv²','F·s','P·t'],a:0,l:'work',v:1,e:'Ep = mgh ส่วน ½mv² คือพลังงานจลน์'},
+ {q:'ลูกบอล 2 kg เคลื่อนที่ 3 m/s มีพลังงานจลน์กี่จูล?',o:['9','6','18','3'],a:0,l:'work',v:2,e:'Ek = ½mv² = ½×2×9 = 9 J ค่า 18 เกิดจากลืม ½ และ 6 เกิดจากใช้ v แทน v²'},
+ {q:'ถ้าความเร็วของวัตถุเพิ่มเป็น 2 เท่า พลังงานจลน์จะเพิ่มเป็นกี่เท่า?',o:['4 เท่า','2 เท่า','8 เท่า','เท่าเดิม'],a:0,l:'work',v:3,e:'Ek แปรตาม v² จึงเพิ่มเป็น 2² = 4 เท่า'},
+ {q:'สูตรกฎของโอห์มคือข้อใด?',o:['V = IR','V = I/R','V = I + R','V = R/I'],a:0,l:'em',v:1,e:'แรงดัน = กระแส × ความต้านทาน (V = IR) สูตรอื่นไม่ตรงกับนิยามนี้'},
+ {q:'ตัวต้านทาน 20 Ω ต่อกับแบตเตอรี่ 12 V มีกระแสไหลกี่แอมแปร์?',o:['0.6','1.67','240','32'],a:0,l:'em',v:2,e:'I = V ÷ R = 12 ÷ 20 = 0.6 A ค่า 1.67 เกิดจากหารกลับด้าน'},
+ {q:'เครื่องใช้ไฟฟ้ากำลัง 2,200 W ใช้กับไฟ 220 V ใช้กระแสกี่แอมแปร์?',o:['10','0.1','484,000','2,420'],a:0,l:'em',v:3,e:'จาก P = IV จะได้ I = P ÷ V = 2,200 ÷ 220 = 10 A'},
+ {q:'เสียงเดินทางผ่านสุญญากาศได้หรือไม่?',o:['ไม่ได้ เพราะต้องอาศัยตัวกลาง','ได้ และเร็วกว่าในอากาศ','ได้ เหมือนแสง','ได้ แต่เบาลง'],a:0,l:'wave',v:1,e:'เสียงเป็นคลื่นกล ต้องอาศัยตัวกลาง ต่างจากแสงที่เป็นคลื่นแม่เหล็กไฟฟ้า'},
+ {q:'เสียงความถี่ 440 Hz ในอากาศ (343 m/s) มีความยาวคลื่นประมาณกี่เมตร?',o:['0.78','1.28','150,920','0.0013'],a:0,l:'wave',v:2,e:'λ = v ÷ f = 343 ÷ 440 ≈ 0.78 m ค่า 1.28 เกิดจากหารกลับด้าน'},
+ {q:'ตะโกนแล้วได้ยินเสียงสะท้อนหลัง 2 วินาที (เสียง 343 m/s) ผนังอยู่ห่างประมาณกี่เมตร?',o:['343','686','171.5','1,372'],a:0,l:'wave',v:3,e:'เสียงเดินทางไปและกลับรวม 343×2 = 686 m ดังนั้นระยะถึงผนังคือครึ่งหนึ่ง = 343 m'},
+ {q:'โปรตอนมีประจุไฟฟ้าชนิดใด?',o:['บวก','ลบ','ไม่มีประจุ','ทั้งบวกและลบ'],a:0,l:'atom',v:1,e:'โปรตอนมีประจุบวก อิเล็กตรอนมีประจุลบ และนิวตรอนไม่มีประจุ'},
+ {q:'คาร์บอน-14 (เลขอะตอม 6) มีนิวตรอนกี่ตัว?',o:['8','6','14','20'],a:0,l:'atom',v:2,e:'นิวตรอน = A − Z = 14 − 6 = 8 ค่า 20 เกิดจากนำมาบวกกัน'},
+ {q:'ไอออน Na⁺ (เลขอะตอม 11) มีโปรตอนและอิเล็กตรอนกี่ตัวตามลำดับ?',o:['11 และ 10','10 และ 11','11 และ 12','12 และ 11'],a:0,l:'atom',v:3,e:'Na มีโปรตอน 11 ตัวเสมอ เมื่อเสียอิเล็กตรอน 1 ตัวเป็น Na⁺ จึงเหลืออิเล็กตรอน 10 ตัว'},
+ {q:'พันธะที่เกิดจากการใช้อิเล็กตรอนร่วมกันคือพันธะใด?',o:['โคเวเลนต์','ไอออนิก','แรงโน้มถ่วง','แรงนิวเคลียร์'],a:0,l:'bond',v:1,e:'พันธะโคเวเลนต์คือการใช้อิเล็กตรอนร่วมกัน ส่วนไอออนิกคือการให้และรับอิเล็กตรอน'},
+ {q:'เกลือแกง (NaCl) ที่เกิดจากโลหะโซเดียมกับอโลหะคลอรีนเป็นสารชนิดใด?',o:['สารไอออนิก','สารโคเวเลนต์','แก๊สเฉื่อย','ธาตุโลหะ'],a:0,l:'bond',v:2,e:'Na ให้อิเล็กตรอนแก่ Cl เกิดไอออน Na⁺ และ Cl⁻ ยึดกันด้วยพันธะไอออนิก'},
+ {q:'ในโมเลกุลน้ำ (H₂O) ออกซิเจนสร้างพันธะโคเวเลนต์กับไฮโดรเจนรวมกี่พันธะ?',o:['2','1','3','4'],a:0,l:'bond',v:3,e:'ออกซิเจน 1 อะตอมสร้างพันธะ O–H กับไฮโดรเจน 2 อะตอม จึงมี 2 พันธะ'},
+ {q:'ในน้ำเกลือ ตัวทำละลายคืออะไร?',o:['น้ำ','เกลือ','โซเดียม','คลอไรด์'],a:0,l:'solution',v:1,e:'ตัวทำละลายคือสารที่มีปริมาณมากกว่าและทำให้สารอื่นละลาย ในที่นี้คือน้ำ'},
+ {q:'NaCl 0.5 mol ในสารละลาย 250 mL มีความเข้มข้นกี่ mol/L?',o:['2','0.5','125','0.002'],a:0,l:'solution',v:2,e:'250 mL = 0.25 L จึงได้ M = 0.5 ÷ 0.25 = 2 ค่า 0.002 เกิดจากลืมแปลง mL เป็น L'},
+ {q:'สารละลาย 2 M ปริมาตร 50 mL เจือจางให้เป็น 100 mL จะมีความเข้มข้นกี่ M?',o:['1','4','2','0.5'],a:0,l:'solution',v:3,e:'M₂ = M₁V₁ ÷ V₂ = (2 × 50) ÷ 100 = 1 M ปริมาตรเพิ่มเป็น 2 เท่า ความเข้มข้นจึงลดเหลือครึ่งหนึ่ง'},
+ {q:'กฎทรงมวลระบุว่าอย่างไร?',o:['มวลรวมก่อนและหลังปฏิกิริยาเท่ากัน','มวลผลิตภัณฑ์มากกว่าสารตั้งต้นเสมอ','มวลหายไปทุกครั้งที่เกิดปฏิกิริยา','มวลเปลี่ยนตามอุณหภูมิ'],a:0,l:'reaction',v:1,e:'ในปฏิกิริยาเคมี อะตอมไม่หายไป มวลรวมก่อนและหลังจึงเท่ากัน'},
+ {q:'ดุลสมการ CH₄ + O₂ → CO₂ + H₂O แล้ว ต้องใช้ O₂ กี่โมเลกุลต่อ CH₄ 1 โมเลกุล?',o:['2','1','3','4'],a:0,l:'reaction',v:2,e:'สมการที่ดุลแล้วคือ CH₄ + 2O₂ → CO₂ + 2H₂O ออกซิเจนทางขวามี 4 อะตอม จึงต้องมี O₂ 2 โมเลกุลทางซ้าย'},
+ {q:'จากสมการ 2H₂ + O₂ → 2H₂O ถ้าใช้ H₂ 4 โมล ต้องใช้ O₂ กี่โมลพอดี?',o:['2','4','1','8'],a:0,l:'reaction',v:3,e:'อัตราส่วน H₂ : O₂ = 2 : 1 ดังนั้น H₂ 4 โมลใช้ O₂ 2 โมล'},
+ {q:'ออร์แกเนลล์ใดสร้างพลังงาน ATP ให้เซลล์?',o:['ไมโทคอนเดรีย','ไรโบโซม','นิวเคลียส','แวคิวโอล'],a:0,l:'cell',v:1,e:'ไมโทคอนเดรียสร้าง ATP จากการหายใจระดับเซลล์ ไรโบโซมสร้างโปรตีน ส่วนนิวเคลียสเก็บดีเอ็นเอ'},
+ {q:'โครงสร้างใดพบในเซลล์พืชแต่ไม่พบในเซลล์สัตว์?',o:['คลอโรพลาสต์','ไมโทคอนเดรีย','นิวเคลียส','เยื่อหุ้มเซลล์'],a:0,l:'cell',v:2,e:'คลอโรพลาสต์ใช้สังเคราะห์ด้วยแสง พบในเซลล์พืช ส่วนอีก 3 อย่างพบได้ทั้งในเซลล์พืชและเซลล์สัตว์'},
+ {q:'เลนส์ใกล้ตา 10× และเลนส์ใกล้วัตถุ 40× ให้กำลังขยายรวมกี่เท่า?',o:['400','50','30','4'],a:0,l:'cell',v:3,e:'กำลังขยายรวมคือผลคูณ 10 × 40 = 400 ค่า 50 เกิดจากนำมาบวกกัน'},
+ {q:'การแลกเปลี่ยนแก๊สในปอดเกิดที่ใด?',o:['ถุงลม','หลอดลมใหญ่','กล่องเสียง','กะบังลม'],a:0,l:'body',v:1,e:'ออกซิเจนและคาร์บอนไดออกไซด์แลกเปลี่ยนกับเลือดที่ถุงลมซึ่งมีผนังบางและมีหลอดเลือดฝอยล้อมรอบ'},
+ {q:'หัวใจมนุษย์มีกี่ห้อง?',o:['4','2','3','6'],a:0,l:'body',v:2,e:'หัวใจมนุษย์มี 4 ห้อง คือห้องบน 2 ห้องและห้องล่าง 2 ห้อง'},
+ {q:'หัวใจเต้น 70 ครั้ง/นาที ครั้งละ 70 mL สูบฉีดเลือดต่อนาทีประมาณเท่าใด?',o:['4.9 ลิตร','0.49 ลิตร','49 ลิตร','140 มิลลิลิตร'],a:0,l:'body',v:3,e:'70 × 70 = 4,900 mL = 4.9 ลิตร ค่า 140 mL เกิดจากนำมาบวกกัน'},
+ {q:'สิ่งมีชีวิตที่สร้างอาหารเองได้ในระบบนิเวศคืออะไร?',o:['ผู้ผลิต','ผู้บริโภค','ผู้ย่อยสลาย','ผู้ล่า'],a:0,l:'eco',v:1,e:'ผู้ผลิต เช่น พืช สร้างอาหารจากแสงด้วยการสังเคราะห์ด้วยแสง ผู้บริโภคต้องกินสิ่งมีชีวิตอื่น'},
+ {q:'พลังงานไหลในระบบนิเวศอย่างไร?',o:['ทางเดียวจากดวงอาทิตย์','หมุนเวียนกลับมาใช้ใหม่ทั้งหมด','เริ่มจากผู้ย่อยสลาย','เพิ่มขึ้นทุกลำดับขั้น'],a:0,l:'eco',v:2,e:'พลังงานไหลทางเดียวและลดลงตามลำดับขั้น ส่วนสารต่าง ๆ เท่านั้นที่หมุนเวียนกลับมาใช้ใหม่'},
+ {q:'ผู้ผลิตมีพลังงาน 10,000 kJ ตามกฎ 10% ผู้บริโภคลำดับ 2 ได้รับพลังงานประมาณเท่าใด?',o:['100 kJ','1,000 kJ','10 kJ','5,000 kJ'],a:0,l:'eco',v:3,e:'ลำดับ 1 ≈ 1,000 kJ และลำดับ 2 ≈ 10% ของนั้น = 100 kJ ค่า 1,000 kJ คือพลังงานของลำดับ 1'},
+ {q:'ระบบสุริยะอยู่ในกาแล็กซีใด?',o:['ทางช้างเผือก','แอนดรอเมดา','กาแล็กซีรี','เมฆแมกเจลแลน'],a:0,l:'galaxy',v:1,e:'ระบบสุริยะอยู่ในกาแล็กซีทางช้างเผือก ส่วนแอนดรอเมดาเป็นกาแล็กซีใกล้เคียงอีกแห่ง'},
+ {q:'แอนดรอเมดาห่างประมาณ 2.5 ล้านปีแสง แสงที่เรามองเห็นออกเดินทางมานานเท่าใด?',o:['ประมาณ 2.5 ล้านปี','ประมาณ 2.5 พันล้านปี','ประมาณ 2.5 ปี','ประมาณ 2.5 วัน'],a:0,l:'galaxy',v:2,e:'1 ปีแสงคือระยะที่แสงเดินทางใน 1 ปี ระยะ 2.5 ล้านปีแสงจึงเท่ากับแสงเดินทางมา 2.5 ล้านปี'},
+ {q:'ทางช้างเผือกกว้างราว 100,000 ปีแสง คิดเป็นกิโลเมตรประมาณเท่าใด?',o:['9.5 × 10¹⁷','9.5 × 10¹²','9.5 × 10⁸','9.5 × 10²²'],a:0,l:'galaxy',v:3,e:'1 × 10⁵ × 9.46 × 10¹² ≈ 9.5 × 10¹⁷ km ค่า 9.5 × 10¹² คือระยะเพียง 1 ปีแสง'},
+ {q:'ขอบฟ้าเหตุการณ์ของหลุมดำคืออะไร?',o:['ขอบเขตที่แม้แต่แสงก็หลุดออกมาไม่ได้','พื้นผิวแข็งของหลุมดำ','จุดศูนย์กลางของหลุมดำ','บริเวณที่ไม่มีแรงโน้มถ่วง'],a:0,l:'blackhole',v:1,e:'ขอบฟ้าเหตุการณ์คือขอบเขตที่ความเร็วหลุดพ้นเท่ากับความเร็วแสง ภายในจึงไม่มีอะไรหนีออกมาได้'},
+ {q:'ถ้าดวงอาทิตย์ถูกแทนที่ด้วยหลุมดำมวลเท่ากัน โลกจะเป็นอย่างไร?',o:['ยังโคจรเหมือนเดิม','ถูกดูดเข้าไปทันที','หลุดออกจากระบบ','หยุดหมุน'],a:0,l:'blackhole',v:2,e:'แรงโน้มถ่วงที่ระยะไกลขึ้นกับมวล ซึ่งเท่าเดิม โลกจึงโคจรเหมือนเดิม หลุมดำไม่ได้ดูดทุกสิ่ง'},
+ {q:'หลุมดำมวล 10 เท่าของดวงอาทิตย์ มีรัศมีชวาร์สชิลด์ประมาณกี่กิโลเมตร?',o:['29.5','2.95','295','0.295'],a:0,l:'blackhole',v:3,e:'ดวงอาทิตย์ให้ Rs ≈ 2.95 km และ Rs แปรผันตรงกับมวล จึงได้ 2.95 × 10 ≈ 29.5 km'},
+ {q:'เอกภพมีอายุประมาณเท่าใดตามทฤษฎีบิกแบง?',o:['13.8 พันล้านปี','4.6 พันล้านปี','138 ล้านปี','13.8 ล้านล้านปี'],a:0,l:'universe',v:1,e:'เอกภพมีอายุราว 13.8 พันล้านปี ส่วน 4.6 พันล้านปีคืออายุโดยประมาณของโลกและระบบสุริยะ'},
+ {q:'ข้อใดเป็นหลักฐานสนับสนุนทฤษฎีบิกแบง?',o:['รังสีไมโครเวฟพื้นหลังจักรวาล','ดวงจันทร์โคจรรอบโลก','ฤดูกาลบนโลก','ดาวหางมีหาง'],a:0,l:'universe',v:2,e:'รังสีไมโครเวฟพื้นหลังเป็นแสงเก่าแก่จากยุคแรกของเอกภพ ส่วนข้ออื่นไม่เกี่ยวกับการกำเนิดเอกภพ'},
+ {q:'ใช้ H₀ ≈ 70 km/s ต่อ Mpc กาแล็กซีห่าง 100 Mpc ถอยห่างด้วยความเร็วประมาณเท่าใด?',o:['7,000 km/s','0.7 km/s','700 km/s','70 km/s'],a:0,l:'universe',v:3,e:'v = H₀ × d = 70 × 100 = 7,000 km/s ค่า 70 km/s คือความเร็วที่ระยะ 1 Mpc'}];
+
+
+/* ===== 7) ที่เก็บข้อมูลผู้ใช้ (localStorage) – ระบบเดิม ===== */
+let S={read:[],hist:[],notes:[],tally:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem('sciK2')||'{}'))}catch(e){}
+function save(){try{localStorage.setItem('sciK2',JSON.stringify(S))}catch(e){}}
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const LV=['','ง่าย','ปานกลาง','ยาก'];
+const tl=k=>S.tally[k]||{c:0,t:0};
+let Q=null;
+/* ไอคอนของ UI (SVG เส้นบาง ไม่ใช้อีโมจิ) */
+const sv=p=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">${p}</svg>`;
+const UI={search:sv('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'),menu:sv('<path d="M4 7h16M4 12h16M4 17h16"/>'),
+ sun:sv('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>'),moon:sv('<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>')};
+$('searchBtn').innerHTML=UI.search;$('menuBtn').innerHTML=UI.menu;
+
+/* ===== 8) ธีมสว่าง/มืด ===== */
+function setTheme(t){document.documentElement.dataset.t=t;$('themeBtn').innerHTML=t==='dark'?UI.sun:UI.moon;try{localStorage.setItem('sciK2t',t)}catch(e){}}
+let th='light';try{th=localStorage.getItem('sciK2t')||'light'}catch(e){}
+$('themeBtn').onclick=()=>setTheme(document.documentElement.dataset.t==='dark'?'light':'dark');
+$('menuBtn').onclick=()=>$('nav').classList.toggle('open');
+setTheme(th);
+
+/* ===== ค้นหาบทเรียน ===== */
+function openSearch(force){const p=$('sp');p.hidden=force?false:!p.hidden;if(!p.hidden){$('si').focus();doSearch()}}
+function closeSearch(){$('sp').hidden=true;$('si').value=''}
+let sel=-1;
+function moveSel(d){const a=[...$('sr').querySelectorAll('a')];if(!a.length)return;sel=(sel+d+a.length)%a.length;a.forEach((x,i)=>x.classList.toggle('sel',i===sel))}
+function doSearch(){
+ sel=-1;const q=$('si').value.trim().toLowerCase();
+ if(!q){$('sr').innerHTML='<div class="none">พิมพ์คำที่ต้องการค้นหา</div>';return}
+ const hit=Object.keys(LES).filter(l=>(LES[l].t+LES[l].e+LES[l].p+LES[l].m+LES[l].f).toLowerCase().includes(q));
+ $('sr').innerHTML=hit.length?hit.map(l=>`<a href="#lesson-${l}" onclick="closeSearch()"><span>${LES[l].t}</span><span class="mut">${SUB[LES[l].s].n}</span></a>`).join(''):`<div class="none">ไม่พบบทเรียนที่ตรงกับ "${esc(q)}"</div>`;
+}
+$('searchBtn').onclick=()=>openSearch();
+$('si').addEventListener('input',doSearch);
+document.addEventListener('keydown',e=>{
+ if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();openSearch(true);return}
+ if($('sp').hidden)return;
+ if(e.key==='Escape')closeSearch();
+ else if(e.key==='ArrowDown'){e.preventDefault();moveSel(1)}
+ else if(e.key==='ArrowUp'){e.preventDefault();moveSel(-1)}
+ else if(e.key==='Enter'){const a=[...$('sr').querySelectorAll('a')],t=a[sel>=0?sel:0];if(t)t.click()}
+});
+
+/* ===== ลูกเล่น: toast, ตัวเลขนับขึ้น, กราฟกิจกรรม, แถบความคืบหน้าการอ่าน + สารบัญที่ไฮไลต์ตามตำแหน่ง ===== */
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove('on'),1800)}
+function countUp(){document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,suf=el.dataset.s||'';let i=0;
+ const st=()=>{i++;el.textContent=Math.round(n*i/20)+suf;if(i<20)requestAnimationFrame(st)};
+ if(n>0&&typeof requestAnimationFrame==='function'&&!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))st()})}
+function heat(){
+ const cnt={};S.hist.forEach(x=>{const k=new Date(x.d).toDateString();cnt[k]=(cnt[k]||0)+1});
+ const td=new Date();td.setHours(0,0,0,0);const st=new Date(td);st.setDate(st.getDate()-83);
+ let h='';for(let i=0;i<st.getDay();i++)h+='<i style="visibility:hidden"></i>';
+ for(let i=0;i<84;i++){const d=new Date(st);d.setDate(st.getDate()+i);const n=cnt[d.toDateString()]||0;
+  h+=`<i class="${n?'l'+Math.min(n,3):''}" title="${d.toLocaleDateString('th-TH')}: ทำข้อสอบ ${n} ครั้ง"></i>`}
+ let streak=0,d=new Date(td);if(!cnt[d.toDateString()])d.setDate(d.getDate()-1);
+ while(cnt[d.toDateString()]){streak++;d.setDate(d.getDate()-1)}
+ return `<div class="hm" role="img" aria-label="กิจกรรมการทำข้อสอบ 12 สัปดาห์ล่าสุด">${h}</div><p class="mut" style="font-size:.88rem;margin-top:8px">ทำข้อสอบต่อเนื่อง ${streak} วัน · ทั้งหมด ${S.hist.length} ครั้ง</p>`}
+window.addEventListener('scroll',()=>{
+ const h=document.documentElement,L=location.hash.indexOf('#lesson-')===0;
+ $('rp').style.width=L?Math.min(100,Math.round(h.scrollTop/Math.max(1,h.scrollHeight-h.clientHeight)*100))+'%':'0';
+ if(L){let cur='e';SEC.concat([['','q']]).forEach(x=>{const e=$('sec-'+x[1]);if(e&&e.getBoundingClientRect().top<120)cur=x[1]});
+  document.querySelectorAll('.toc button').forEach(b=>b.classList.toggle('on',b.dataset.k===cur))}
+},{passive:true});
+
+/* ===== 9) ระบบเปลี่ยนหน้า ===== */
+function route(){
+ const h=location.hash.slice(1)||'home';let act='home';
+ if(SUB[h]){renderSub(h);act=h}
+ else if(h.indexOf('lesson-')===0&&LES[h.slice(7)]){renderLesson(h.slice(7));act=LES[h.slice(7)].s}
+ else if(h==='quiz'){renderQuiz();act='quiz'}
+ else if(h==='notebook'){renderNotes();act='notebook'}
+ else renderHome();
+ document.querySelectorAll('nav a').forEach(a=>a.classList.toggle('active',a.dataset.p===act));
+ $('nav').classList.remove('open');window.scrollTo(0,0);
+}
+window.addEventListener('hashchange',route);
+function go(h){if(location.hash==='#'+h)route();else location.hash=h}
+const show=h=>{$('app').innerHTML='<div class="fade">'+h+'</div>'};
+
+/* ===== 10) หน้าแรก ===== */
+const KEY={physics:['F = m × a','กฎข้อ 2 ของนิวตัน'],chemistry:['pH = −log[H⁺]','ค่า pH ของสารละลาย'],biology:['A–T · C–G','การจับคู่เบสในดีเอ็นเอ'],astronomy:['1 AU ≈ 1.496 × 10⁸ km','ระยะเฉลี่ยโลก–ดวงอาทิตย์']};
+const HERO=(()=>{let g='';for(let i=1;i<7;i++)g+=`<path d="M${i*60} 0V320M0 ${i*45}H420"/>`;
+ return `<svg class="hg" viewBox="0 0 420 320" role="img" aria-label="กราฟิกวงโคจรและคลื่น"><g fill="none" stroke="var(--bd)" stroke-width="1">${g}<circle cx="210" cy="160" r="50"/><circle cx="210" cy="160" r="100"/><circle cx="210" cy="160" r="150"/></g><path class="wv" pathLength="1" d="M0 160C50 60 100 60 150 160S250 260 300 160S380 60 420 160" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="210" cy="160" r="6" fill="currentColor"/><g class="orb2"><circle cx="310" cy="160" r="3.5" fill="currentColor"/></g><g class="orb"><circle cx="360" cy="160" r="5" fill="var(--ac)"/></g></svg>`})();
+function exploreSci(){const e=$('subjects');if(e)e.scrollIntoView({behavior:'smooth'})}
+function startLearning(){const ids=Object.keys(LES);go('lesson-'+(ids.find(l=>!S.read.includes(l))||ids[0]))}
+function renderHome(){
+ const ids=Object.keys(LES),N=ids.length,r=S.read.length;
+ let T=0,C=0;Object.keys(SUB).forEach(k=>{T+=tl(k).t;C+=tl(k).c});
+ const byL={};S.notes.forEach(n=>{const l=BANK[n.qi].l;byL[l]=(byL[l]||0)+n.n});
+ const freq=Object.keys(byL).sort((a,b)=>byL[b]-byL[a]).slice(0,3).map(l=>`<li><a href="#lesson-${l}">${LES[l].t}</a> <span class="mut">– ผิด ${byL[l]} ครั้ง</span></li>`).join('');
+ const hist=S.hist.slice(-5).reverse().map(x=>`<li>${new Date(x.d).toLocaleDateString('th-TH')} – ${x.s} (${x.v}) ได้ ${x.sc}/${x.t}</li>`).join('');
+ const best=S.hist.reduce((m,x)=>Math.max(m,Math.round(x.sc/x.t*100)),0);
+ const sub=Object.keys(SUB).map(k=>{const ls=ids.filter(l=>LES[l].s===k),rd=ls.filter(l=>S.read.includes(l)).length;
+  return `<a class="sc" href="#${k}">${ICON[k]}<h3 style="margin-top:14px">${SUB[k].n}</h3><p class="mut" style="font-size:.9rem">${SUB[k].d}</p><p class="mut" style="font-size:.85rem;margin-top:6px">${ls.length} บทเรียน · อ่านแล้ว ${rd}</p></a>`}).join('');
+ const chart=Object.keys(SUB).map(k=>{const v=tl(k),p=v.t?Math.round(v.c/v.t*100):0;
+  return `<div class="row"><span>${SUB[k].n}</span><div class="prog" style="margin:0"><i style="width:${p}%"></i></div><b>${v.t?p+'% ('+v.c+'/'+v.t+')':'ยังไม่ได้ทำ'}</b></div>`}).join('');
+ show(`<section class="hero"><div><h1>เรียนวิทยาศาสตร์<br>ให้เข้าใจจริง</h1><p>บทเรียนฟิสิกส์ เคมี ชีววิทยา และดาราศาสตร์สำหรับนักเรียนมัธยม พร้อมแบบทดสอบ และสมุดข้อผิดพลาดที่ช่วยให้ทบทวนจุดที่พลาด</p>
+ <button class="btn" onclick="exploreSci()">สำรวจวิทยาศาสตร์</button><button class="btn ghost" onclick="startLearning()">${r?'เรียนต่อ':'เริ่มเรียน'}</button></div>${HERO}</section>
+ <div class="stats"><div><b data-n="${r}" data-s="/${N}">${r}/${N}</b><span class="mut">บทเรียนที่อ่านแล้ว</span><div class="prog"><i style="width:${Math.round(r/N*100)}%"></i></div></div>
+ <div><b data-n="${S.hist.length}">${S.hist.length}</b><span class="mut">ครั้งที่ทำข้อสอบ (สูงสุด ${best}%)</span></div>
+ <div><b ${T?`data-n="${Math.round(C/T*100)}" data-s="%"`:''}>${T?Math.round(C/T*100)+'%':'–'}</b><span class="mut">ความแม่นยำรวม (${C}/${T} ข้อ)</span></div>
+ <div><a href="#notebook"><b>${S.notes.length}</b><span class="mut">ข้อในสมุดข้อผิดพลาด</span></a></div></div>
+ <h2 id="subjects">วิชา</h2><div class="sg">${sub}</div>
+ <h2>คะแนนแต่ละวิชา</h2>${chart}
+ <h2>กิจกรรมการเรียน</h2>${heat()}
+ <h2>ทบทวน</h2><div class="two"><div><h3>หัวข้อที่ตอบผิดบ่อย</h3>${freq?'<ul class="plain">'+freq+'</ul>':'<p class="mut">ยังไม่มีข้อที่ตอบผิด</p>'}</div>
+ <div><h3>ประวัติล่าสุด</h3>${hist?'<ul class="plain">'+hist+'</ul>':'<p class="mut">ยังไม่มีประวัติการทำข้อสอบ</p>'}</div></div>`);countUp();
+}
+
+/* ===== 11) หน้าวิชา (รูปแบบเดียวกัน แต่ละวิชามีสูตรเด่นของตัวเอง) และหน้าบทเรียน ===== */
+function renderSub(k){
+ const ls=Object.keys(LES).filter(l=>LES[l].s===k),rd=ls.filter(l=>S.read.includes(l)).length;
+ show(`<div class="sh">${ICON[k]}<div><h1>${SUB[k].n}</h1><p class="mut">${SUB[k].d}</p></div></div>
+ <div class="key"><small>${KEY[k][1]}</small><code>${KEY[k][0]}</code></div>
+ <p class="mut" style="margin-top:14px">อ่านแล้ว ${rd}/${ls.length} บท</p><div class="prog" style="margin-bottom:20px"><i style="width:${Math.round(rd/ls.length*100)}%"></i></div>
+ <div class="rows">${ls.map(l=>`<a href="#lesson-${l}"><span>${LES[l].t}</span><span class="tag ${S.read.includes(l)?'on':''}">${S.read.includes(l)?'อ่านแล้ว':'ยังไม่ได้อ่าน'}</span></a>`).join('')}</div>
+ <p style="margin-top:20px"><button class="btn" onclick="startQuiz({s:'${k}',v:0,l:null})">ทำแบบทดสอบวิชานี้</button></p>`);
+}
+const SEC=[['คำอธิบายเนื้อหา','e'],['หลักการทางวิทยาศาสตร์','p'],['สูตรที่เกี่ยวข้อง','f'],['ตัวอย่างการคำนวณ','c'],['ตัวอย่างในชีวิตประจำวัน','d'],['ตัวอย่างเพิ่มเติม','x'],['สรุปท้ายบท','m']];
+function tocGo(k){const e=$('sec-'+k);if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+function renderLesson(id){
+ const L=LES[id],rd=S.read.includes(id),ids=Object.keys(LES),ix=ids.indexOf(id),pv=ids[ix-1],nx=ids[ix+1];
+ show(`<div class="ls"><nav class="toc" aria-label="สารบัญ"><b>สารบัญ</b>${SEC.map(([h,k])=>`<button data-k="${k}" onclick="tocGo('${k}')">${h}</button>`).join('')}<button data-k="q" onclick="tocGo('q')">แบบทดสอบท้ายบท</button></nav>
+ <div class="body"><a class="mut" href="#${L.s}" style="text-decoration:none">← ${SUB[L.s].n}</a><h1>${L.t}</h1>
+ ${SEC.map(([h,k])=>`<section id="sec-${k}"><h2>${h}</h2>${k==='f'?`<code class="fm">${L[k]}</code>`:`<p>${L[k]}</p>`}</section>`).join('')}
+ <section id="sec-q"><h2>แบบทดสอบท้ายบท</h2><p class="mut">ทำข้อสอบของบทนี้เพื่อตรวจความเข้าใจ ข้อที่ผิดจะถูกบันทึกในสมุดข้อผิดพลาด</p><p style="margin-top:10px"><button class="btn" onclick="lessonQuiz('${id}')">เริ่มแบบทดสอบ</button><button class="btn ghost" onclick="markRead('${id}')">${rd?'อ่านแล้ว (กดเพื่อยกเลิก)':'ทำเครื่องหมายว่าอ่านแล้ว'}</button></p>
+ <p class="mut" style="margin-top:14px;font-size:.9rem">แหล่งอ้างอิง: <a href="${L.r[1]}" target="_blank" rel="noopener" style="color:var(--ac)">${L.r[0]}</a></p></section>
+ <div class="pn">${pv?`<a href="#lesson-${pv}"><small>← บทก่อนหน้า</small>${LES[pv].t}</a>`:'<span></span>'}${nx?`<a href="#lesson-${nx}" style="text-align:right"><small>บทถัดไป →</small>${LES[nx].t}</a>`:'<span></span>'}</div></div></div>`);
+}
+function markRead(id){const i=S.read.indexOf(id);if(i<0)S.read.push(id);else S.read.splice(i,1);save();renderLesson(id);toast(i<0?'บันทึกว่าอ่านแล้ว':'ยกเลิกการอ่านแล้ว')}
+
+/* ===== 12) ระบบแบบทดสอบ – ตรรกะเดิม ===== */
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+function startQuiz(cfg){
+ const pool=[];BANK.forEach((q,i)=>{if((cfg.s==='all'||LES[q.l].s===cfg.s)&&(!cfg.l||q.l===cfg.l)&&(!+cfg.v||q.v===+cfg.v))pool.push(i)});
+ if(!pool.length){const m=$('smsg');if(m)m.textContent='ไม่มีข้อสอบตามเงื่อนไขนี้ ลองเปลี่ยนวิชาหรือระดับ';return}
+ Q={cfg:cfg,done:false,qs:shuf(pool).slice(0,5).map(i=>({i:i,pick:null,o:shuf(BANK[i].o.map((t,j)=>({t:t,c:j===BANK[i].a})))}))};
+ go('quiz');
+}
+function lessonQuiz(id){startQuiz({s:'all',v:0,l:id})}
+function renderQuiz(){
+ if(!Q){show(`<div class="sh"><div><h1>แบบทดสอบ</h1><p class="mut">สุ่มสูงสุด 5 ข้อจากคลังข้อสอบ ${BANK.length} ข้อ เป็นปรนัย 4 ตัวเลือก</p></div></div>
+ <div class="res"><label>วิชา<select id="selS"><option value="all">ทุกวิชา</option>${Object.keys(SUB).map(k=>`<option value="${k}">${SUB[k].n}</option>`).join('')}</select></label>
+ <label>ระดับ<select id="selV"><option value="0">ทุกระดับ</option><option value="1">ง่าย</option><option value="2">ปานกลาง</option><option value="3">ยาก</option></select></label><br>
+ <button class="btn" style="margin-top:12px" onclick="startQuiz({s:$('selS').value,v:$('selV').value,l:null})">เริ่มทำข้อสอบ</button><p id="smsg" style="color:var(--no)"></p></div>`);return}
+ const tot=Q.qs.length;let h=`<div class="sh"><div><h1>แบบทดสอบ</h1></div></div>`;
+ if(Q.done)h+=`<div class="res"><b class="n">${Q.sc}/${tot}</b> <span class="mut">(${Math.round(Q.sc/tot*100)}%)</span><p>${Q.sc===tot?'ถูกทุกข้อ':'ดูเฉลยและการวิเคราะห์ข้อผิดพลาดด้านล่าง ข้อที่ผิดถูกบันทึกในสมุดข้อผิดพลาดแล้ว'}</p><p style="margin-top:8px"><button class="btn" onclick="retryQuiz()">ลองทำข้อสอบใหม่</button><button class="btn ghost" onclick="Q=null;go('quiz')">เลือกวิชา/ระดับใหม่</button><a class="btn ghost" href="#home">ดูสถิติ</a></p></div>`;
+ Q.qs.forEach((x,n)=>{
+  if(n===0&&!Q.done)h+=`<div class="qb"><span id="qbt">ตอบแล้ว 0/${tot}</span><div class="prog"><i id="qbi" style="width:0"></i></div></div>`;
+  const q=BANK[x.i],okp=Q.done&&x.o[x.pick].c;
+  h+=`<div class="q"><p><b>${n+1}. ${q.q}</b> <span class="tag">${SUB[LES[q.l].s].n} · ${LV[q.v]}</span></p>`+
+   x.o.map((o,j)=>`<label class="${Q.done?(o.c?'ok':(x.pick===j?'no':'')):''}"><input type="radio" name="q${n}" ${x.pick===j?'checked':''} ${Q.done?'disabled':''} onchange="pick(${n},${j})"><span>${o.t}</span></label>`).join('');
+  if(Q.done)h+=okp?`<p><b style="color:var(--ok)">ถูกต้อง</b> – ${q.e}</p>`:wrongPanel(x);
+  h+='</div>';
+ });
+ if(!Q.done)h+=`<button class="btn" onclick="checkQuiz()">ตรวจคำตอบ</button><span id="qmsg" style="color:var(--no)"></span>`;
+ show(h);
+}
+function checkQuiz(){
+ if(Q.qs.some(x=>x.pick===null)){$('qmsg').textContent='กรุณาตอบให้ครบทุกข้อก่อน';return}
+ let sc=0;
+ Q.qs.forEach(x=>{const q=BANK[x.i],k=LES[q.l].s,ok=x.o[x.pick].c,v=S.tally[k]||(S.tally[k]={c:0,t:0});
+  v.t++;if(ok){v.c++;sc++}else{
+   let n=S.notes.find(z=>z.qi===x.i);if(!n){n={qi:x.i,n:0,last:''};S.notes.push(n)}
+   n.n++;n.last=x.o[x.pick].t}});
+ Q.sc=sc;Q.done=true;
+ S.hist.push({d:Date.now(),s:Q.cfg.s==='all'?'ทุกวิชา':SUB[Q.cfg.s].n,v:+Q.cfg.v?LV[+Q.cfg.v]:'ทุกระดับ',sc:sc,t:Q.qs.length});
+ save();renderQuiz();window.scrollTo(0,0);toast('บันทึกผลลงสถิติแล้ว');
+}
+function retryQuiz(){startQuiz(Q.cfg)}
+function pick(n,j){Q.qs[n].pick=j;const a=Q.qs.filter(x=>x.pick!==null).length;$('qbt').textContent=`ตอบแล้ว ${a}/${Q.qs.length}`;$('qbi').style.width=Math.round(a/Q.qs.length*100)+'%'}
+/* การวิเคราะห์ข้อผิดพลาด 9 ขั้นตอน */
+function wrongPanel(x){
+ const q=BANK[x.i],L=LES[q.l],ch=x.o[x.pick].t,co=x.o.find(o=>o.c).t;
+ return `<div class="an"><ol>
+ <li><b>คำตอบที่คุณเลือก:</b> ${ch}</li>
+ <li><b>คำตอบที่ถูกต้อง:</b> ${co}</li>
+ <li><b>ทำไมคำตอบเดิมจึงผิด:</b> ${q.e}</li>
+ <li><b>หลักการที่เกี่ยวข้อง:</b> ${L.p}</li>
+ <li><b>สรุปบทเรียน:</b> ${L.m}</li>
+ <li><b>ตัวอย่างเพิ่มเติม:</b> ${L.x}</li>
+ <li><b>ควรอ่านทบทวน:</b> บท "${L.t}" และ ${L.r[0]}</li></ol>
+ <button class="btn ghost" onclick="go('lesson-${q.l}')">กลับไปอ่านบทเรียน</button><button class="btn" onclick="retryQuiz()">ลองทำข้อสอบใหม่</button></div>`;
+}
+
+/* ===== 13) สมุดข้อผิดพลาด ===== */
+function renderNotes(){
+ if(!S.notes.length){show(`<div class="sh"><div><h1>สมุดข้อผิดพลาด</h1><p class="mut">ยังไม่มีข้อที่ตอบผิด เมื่อทำข้อสอบแล้วตอบผิด ข้อนั้นจะมาอยู่ที่นี่ แยกตามวิชาและหัวข้อ</p><p style="margin-top:12px"><a class="btn" href="#quiz">ไปทำแบบทดสอบ</a></p></div></div>`);return}
+ let h=`<div class="sh"><div><h1>สมุดข้อผิดพลาด</h1><p class="mut">${S.notes.length} ข้อ เรียงตามวิชาและหัวข้อ</p></div></div>`;
+ Object.keys(SUB).forEach(k=>{
+  const ns=S.notes.filter(n=>LES[BANK[n.qi].l].s===k);if(!ns.length)return;
+  h+=`<h2>${SUB[k].n}</h2>`;
+  Object.keys(LES).filter(l=>LES[l].s===k).forEach(l=>{
+   const ls=ns.filter(n=>BANK[n.qi].l===l);if(!ls.length)return;
+   h+=`<div class="q"><h3>${LES[l].t} <span class="tag">ผิดรวม ${ls.reduce((a,n)=>a+n.n,0)} ครั้ง</span></h3>`+
+   ls.map(n=>{const q=BANK[n.qi];return `<div style="border-top:1px solid var(--bd);margin-top:14px;padding-top:12px"><p><b>${q.q}</b></p><p>คำตอบล่าสุดที่เลือก: ${n.last} · คำตอบที่ถูก: <b style="color:var(--ok)">${q.o[q.a]}</b></p><p class="mut">${q.e}</p><button class="btn ghost" onclick="delNote(${n.qi})">ทบทวนแล้ว (ลบออก)</button></div>`}).join('')+
+   `<a class="btn" href="#lesson-${l}">อ่านบทเรียนนี้</a></div>`});
+ });
+ show(h+`<button class="btn ghost" onclick="if(confirm('ล้างสมุดข้อผิดพลาดทั้งหมด?')){S.notes=[];save();renderNotes()}">ล้างทั้งหมด</button>`);
+}
+function delNote(qi){S.notes=S.notes.filter(n=>n.qi!==qi);save();renderNotes();toast('ลบออกจากสมุดแล้ว')}
+
+route();
+</script>
+</body>
+</html>
